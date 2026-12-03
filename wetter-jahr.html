@@ -1,0 +1,756 @@
+<title>Munich Weather Year</title>
+<style>
+  :root {
+    color-scheme: light;
+    --plane:      #f2f3f1;
+    --surface:    #fbfbfa;
+    --surface-2:  #f6f7f5;
+    --ink:        #14161a;
+    --ink-2:      #4e5259;
+    --ink-3:      #85898f;
+    --grid:       #e3e4e0;
+    --axis:       #c5c6c1;
+    --hairline:   rgba(20,22,26,0.10);
+    --s1:         #2a78d6;
+    --s2:         #eb6834;
+    --warm-1: #f7dcd6; --warm-2: #eeaa9c; --warm-3: #e06a5e; --warm-4: #c23a34; --warm-5: #8a1f1c;
+    --cool-1: #cde2fb; --cool-2: #9ec5f4; --cool-3: #5598e7; --cool-4: #256abf; --cool-5: #0d366b;
+    --mid:        #ecece8;
+    --band:       rgba(20,22,26,0.055);
+    --shadow:     0 1px 2px rgba(20,22,26,.05), 0 8px 24px -16px rgba(20,22,26,.25);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --plane:     #0e0f11;
+      --surface:   #17181b;
+      --surface-2: #1d1f23;
+      --ink:       #f3f4f6;
+      --ink-2:     #b6bac1;
+      --ink-3:     #868a90;
+      --grid:      #26282c;
+      --axis:      #35383d;
+      --hairline:  rgba(255,255,255,0.10);
+      --s1:        #3987e5;
+      --s2:        #d95926;
+      --warm-1: #4a221f; --warm-2: #7d2f2a; --warm-3: #b8443c; --warm-4: #dd6a5e; --warm-5: #f0a294;
+      --cool-1: #10314f; --cool-2: #17497c; --cool-3: #2a6fb8; --cool-4: #5b9ae0; --cool-5: #a3c9f5;
+      --mid:       #2a2c30;
+      --band:      rgba(255,255,255,0.06);
+      --shadow:    0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --plane:     #0e0f11;
+    --surface:   #17181b;
+    --surface-2: #1d1f23;
+    --ink:       #f3f4f6;
+    --ink-2:     #b6bac1;
+    --ink-3:     #868a90;
+    --grid:      #26282c;
+    --axis:      #35383d;
+    --hairline:  rgba(255,255,255,0.10);
+    --s1:        #3987e5;
+    --s2:        #d95926;
+    --warm-1: #4a221f; --warm-2: #7d2f2a; --warm-3: #b8443c; --warm-4: #dd6a5e; --warm-5: #f0a294;
+    --cool-1: #10314f; --cool-2: #17497c; --cool-3: #2a6fb8; --cool-4: #5b9ae0; --cool-5: #a3c9f5;
+    --mid:       #2a2c30;
+    --band:      rgba(255,255,255,0.06);
+    --shadow:    0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
+  }
+
+  html { background: var(--plane); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--plane); color: var(--ink); line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 20px 96px; display: flex; flex-direction: column; gap: 40px; }
+
+  .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+  .eyebrow {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3);
+  }
+
+  header.masthead { display: flex; flex-direction: column; gap: 14px; }
+  header.masthead h1 {
+    font-size: clamp(30px, 5.2vw, 50px); font-weight: 640; letter-spacing: -.028em;
+    line-height: 1.05; text-wrap: balance; margin: 0;
+  }
+  header.masthead .standfirst { font-size: clamp(15px, 1.7vw, 18px); color: var(--ink-2); max-width: 62ch; margin: 0; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 6px 22px; padding-top: 10px;
+    border-top: 1px solid var(--hairline); font-size: 12px; color: var(--ink-3);
+  }
+  .meta b { color: var(--ink-2); font-weight: 550; }
+  .meta a { color: inherit; text-decoration: underline;
+    text-decoration-color: var(--ink-3); text-underline-offset: 2px; }
+  .meta a:hover { text-decoration-color: currentColor; }
+
+  .verdict {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 4px;
+    box-shadow: var(--shadow); padding: 26px 26px 22px;
+    display: grid; grid-template-columns: minmax(190px, 260px) 1fr; gap: 28px 34px; align-items: start;
+  }
+  @media (max-width: 720px) { .verdict { grid-template-columns: 1fr; gap: 20px; } }
+  .hero-figure { font-size: clamp(52px, 9vw, 76px); font-weight: 640; letter-spacing: -.04em; line-height: .92; }
+  .hero-unit { font-size: .42em; font-weight: 500; color: var(--ink-2); letter-spacing: -.01em; }
+  .hero-cap { font-size: 13px; color: var(--ink-2); margin-top: 10px; max-width: 34ch; }
+  .verdict p.lede { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+  .verdict p.lede strong { color: var(--ink); font-weight: 600; }
+  .verdict p.lede:last-child { margin-bottom: 0; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; }
+  .tile { background: var(--surface); padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 3px; }
+  .tile .label { font-size: 12px; color: var(--ink-3); }
+  .tile .value { font-size: 27px; font-weight: 620; letter-spacing: -.02em; line-height: 1.15; }
+  .tile .delta { font-size: 12px; color: var(--ink-2); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 4px;
+    box-shadow: var(--shadow); padding: 22px 22px 18px; margin: 0;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .card-head h3 { font-size: 17px; font-weight: 600; letter-spacing: -.012em; margin: 0; }
+  .card-head .sub { font-size: 13px; color: var(--ink-2); margin: 3px 0 0; max-width: 68ch; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  button.tbl {
+    font: inherit; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--hairline);
+    border-radius: 3px; padding: 4px 9px; cursor: pointer; white-space: nowrap; flex: none;
+  }
+  button.tbl:hover { color: var(--ink); }
+  button.tbl[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+
+  .chart { width: 100%; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart-note { font-size: 12px; color: var(--ink-3); margin: 0; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+  .swatch.box { width: 14px; height: 10px; border-radius: 2px; }
+
+  .scale-legend { display: flex; align-items: center; gap: 8px 14px; font-size: 12px; color: var(--ink-2); flex-wrap: wrap; }
+  .scale-legend .ramp { display: flex; gap: 2px; }
+  .scale-legend .ramp i { width: 18px; height: 10px; border-radius: 1px; }
+
+  .tableview { overflow-x: auto; max-height: 440px; overflow-y: auto; border-top: 1px solid var(--hairline); padding-top: 12px; }
+  table { border-collapse: collapse; font-size: 12.5px; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--ink-3); font-weight: 550; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+  tbody tr.dim td { color: var(--ink-2); }
+  td.pos { color: var(--warm-4); } td.neg { color: var(--cool-4); }
+  :root[data-theme="dark"] td.pos { color: var(--warm-5); }
+  :root[data-theme="dark"] td.neg { color: var(--cool-5); }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) td.pos { color: var(--warm-5); }
+    :root:where(:not([data-theme="light"])) td.neg { color: var(--cool-5); }
+  }
+
+  .findings { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--hairline); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .finding { display: grid; grid-template-columns: 160px 1fr; gap: 18px; padding: 13px 20px; border-bottom: 1px solid var(--hairline); align-items: baseline; }
+  .finding:last-child { border-bottom: 0; }
+  @media (max-width: 620px) { .finding { grid-template-columns: 1fr; gap: 2px; } }
+  .finding .k { font-size: 13px; color: var(--ink-3); }
+  .finding .v { font-size: 14px; color: var(--ink-2); }
+  .finding .v strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .caveat { font-size: 13px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--hairline); border-left: 3px solid var(--s2); border-radius: 3px; padding: 14px 18px; }
+  .caveat h4 { font-size: 13px; margin: 0 0 6px; color: var(--ink); font-weight: 600; }
+  .caveat ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+  section { display: flex; flex-direction: column; gap: 16px; }
+  .section-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 2px; }
+  .section-head h2 { font-size: 21px; font-weight: 620; letter-spacing: -.018em; margin: 0; }
+  .section-head p { font-size: 14px; color: var(--ink-2); margin: 0; max-width: 70ch; }
+
+  #tip {
+    position: fixed; z-index: 50; pointer-events: none; opacity: 0;
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.18); padding: 8px 11px; font-size: 12.5px; color: var(--ink);
+    max-width: 250px; transition: opacity .08s linear;
+  }
+  #tip .t-h { font-weight: 620; margin-bottom: 3px; }
+  #tip .t-r { display: flex; justify-content: space-between; gap: 14px; color: var(--ink-2); }
+  #tip .t-r b { color: var(--ink); font-weight: 560; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { #tip { transition: none; } }
+
+  footer { font-size: 12px; color: var(--ink-3); border-top: 1px solid var(--hairline); padding-top: 16px; }
+  footer a { color: var(--ink-2); }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Munich city station · 1 January – <span class="m-last">–</span> <span id="m-year">–</span></p>
+    <h1><span id="m-year2">–</span> so far, day by day</h1>
+    <p class="standfirst">Every day of the running year set against the <span class="m-base">–</span> normal for the same calendar day — how warm, how wet, how sunny, and where it lands in <span id="m-nrank">–</span> years of station record.</p>
+    <div class="meta">
+      <span>Source <a href="https://www.meteo.physik.uni-muenchen.de/~quicklooks/klimadaten/stadt/"><b>meteo.physik.uni-muenchen.de · Klimadaten Stadt</b></a></span>
+      <span>Days measured <b id="m-ndays">–</b></span>
+      <span>Baseline <b class="m-base">–</b></span>
+      <span>Compared against <b id="m-span">–</b></span>
+    </div>
+  </header>
+
+  <div class="verdict">
+    <div>
+      <p class="eyebrow" style="margin-bottom:10px">Year to date</p>
+      <div class="hero-figure" id="hero">–<span class="hero-unit"> K</span></div>
+      <p class="hero-cap">above the <span class="m-base">–</span> normal for 1 January to <span class="m-last">–</span>.</p>
+    </div>
+    <div>
+      <p class="lede" id="lede-1">–</p>
+      <p class="lede" id="lede-2">–</p>
+      <p class="lede" id="lede-3">–</p>
+    </div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section>
+    <div class="section-head">
+      <h2>The year day by day</h2>
+      <p>Each bar spans one day, from its coldest reading to its warmest. The grey band behind is the range 80 % of baseline days fell inside; the line through it is the normal daily mean.</p>
+    </div>
+    <figure class="card">
+      <div class="card-head">
+        <div>
+          <h3>Daily temperature range against the normal</h3>
+          <p class="sub">Bar colour is the day's departure from its own calendar-day normal. The panel below reads that departure off a zero line, because colour alone cannot carry a number.</p>
+        </div>
+        <button class="tbl" id="b-daily" aria-pressed="false">Table</button>
+      </div>
+      <div class="scale-legend" id="l-anom"></div>
+      <div class="chart" id="c-daily"></div>
+      <div id="t-daily" hidden></div>
+      <figcaption class="chart-note" id="n-daily"></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Rain and sunshine</h2>
+      <p>Totals accumulate, so the gap between this year and the normal is the running surplus or deficit — read the vertical distance, not the slope.</p>
+    </div>
+    <div class="grid-2">
+      <figure class="card">
+        <div class="card-head">
+          <div><h3>Cumulative rainfall</h3><p class="sub">Millimetres since 1 January.</p></div>
+          <button class="tbl" id="b-rain" aria-pressed="false">Table</button>
+        </div>
+        <div class="legend" id="l-rain"></div>
+        <div class="chart" id="c-rain"></div>
+        <div id="t-rain" hidden></div>
+        <figcaption class="chart-note" id="n-rain"></figcaption>
+      </figure>
+      <figure class="card">
+        <div class="card-head">
+          <div><h3>Cumulative sunshine</h3><p class="sub">Hours since 1 January.</p></div>
+          <button class="tbl" id="b-sun" aria-pressed="false">Table</button>
+        </div>
+        <div class="legend" id="l-sun"></div>
+        <div class="chart" id="c-sun"></div>
+        <div id="t-sun" hidden></div>
+        <figcaption class="chart-note" id="n-sun"></figcaption>
+      </figure>
+    </div>
+    <figure class="card">
+      <div class="card-head">
+        <div><h3>Rain by the day</h3><p class="sub">Where the flat stretches in the cumulative curve came from.</p></div>
+      </div>
+      <div class="chart" id="c-rainday"></div>
+      <figcaption class="chart-note" id="n-rainday"></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Month by month</h2>
+      <p>The same comparison at monthly resolution. The running month is measured against the same days of the baseline, never against a whole normal month.</p>
+    </div>
+    <figure class="card">
+      <div class="card-head">
+        <div><h3>Monthly temperature departure</h3><p class="sub">Monthly mean minus the <span class="m-base">–</span> mean for those days.</p></div>
+      </div>
+      <div class="chart" id="c-month"></div>
+      <figcaption class="chart-note" id="n-month"></figcaption>
+    </figure>
+    <figure class="card">
+      <div class="card-head">
+        <div><h3>Every month in full</h3><p class="sub">Measured value beside its normal, month by month. Day counters cover the days elapsed.</p></div>
+      </div>
+      <div id="t-months"></div>
+    </figure>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Where this year sits</h2>
+      <p>The same 1 January to <span class="m-last">–</span> window, computed for every year the station covers. Leap days are excluded so all the windows are identical.</p>
+    </div>
+    <figure class="card">
+      <div class="card-head">
+        <div><h3>Warmest starts to a year</h3><p class="sub">Mean temperature over the window — the twelve warmest of <span id="m-nrank2">–</span>.</p></div>
+        <button class="tbl" id="b-rank" aria-pressed="false">Table</button>
+      </div>
+      <div class="chart" id="c-rank"></div>
+      <div id="t-rank" hidden></div>
+      <figcaption class="chart-note" id="n-rank"></figcaption>
+    </figure>
+    <div class="findings" id="extremes"></div>
+  </section>
+
+  <div class="caveat" id="caveat"></div>
+
+  <footer>
+    Built from the daily tables published by the LMU meteorological station in central Munich
+    (<a href="https://www.meteo.physik.uni-muenchen.de/~quicklooks/klimadaten/stadt/">Klimadaten Stadt</a>).
+    Baseline is the <span class="m-base">–</span> WMO normal. One city-centre station: it describes this site, not Bavaria.
+  </footer>
+</div>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+const DATA = {"meta":{"year":2026,"baseline":"1981\u20132010","record_from":1978,"record_to":2025,"n_days":334,"last_md":"1 Dec","last_month":"December","incomplete_days":4,"n_ranked":46},"daily":[{"slot":0,"md":"1 Jan","tmax":4.2,"tmean":-0.2,"tmin":-5.4,"rain":0.0,"sun":6.8,"wind":5.0,"anom":-0.92,"inc":false,"hi":false,"lo":false},{"slot":1,"md":"2 Jan","tmax":2.2,"tmean":1.2,"tmin":-0.6,"rain":0.8,"sun":0.0,"wind":7.2,"anom":0.54,"inc":false,"hi":false,"lo":false},{"slot":2,"md":"3 Jan","tmax":0.4,"tmean":-1.1,"tmin":-2.7,"rain":0.1,"sun":7.6,"wind":5.8,"anom":-1.73,"inc":false,"hi":false,"lo":false},{"slot":3,"md":"4 Jan","tmax":-0.2,"tmean":-2.9,"tmin":-6.1,"rain":0.0,"sun":7.8,"wind":3.8,"anom":-3.51,"inc":false,"hi":false,"lo":false},{"slot":4,"md":"5 Jan","tmax":-3.2,"tmean":-5.6,"tmin":-8.2,"rain":0.0,"sun":0.0,"wind":2.7,"anom":-6.13,"inc":false,"hi":false,"lo":false},{"slot":5,"md":"6 Jan","tmax":-1.9,"tmean":-5.9,"tmin":-9.4,"rain":0.1,"sun":4.5,"wind":2.6,"anom":-6.34,"inc":false,"hi":false,"lo":false},{"slot":6,"md":"7 Jan","tmax":-1.8,"tmean":-4.5,"tmin":-7.2,"rain":0.1,"sun":4.9,"wind":3.0,"anom":-4.84,"inc":false,"hi":false,"lo":false},{"slot":7,"md":"8 Jan","tmax":2.1,"tmean":-0.3,"tmin":-5.2,"rain":5.4,"sun":0.1,"wind":4.3,"anom":-0.55,"inc":false,"hi":false,"lo":false},{"slot":8,"md":"9 Jan","tmax":7.6,"tmean":5.1,"tmin":1.8,"rain":2.2,"sun":1.6,"wind":6.9,"anom":4.95,"inc":false,"hi":false,"lo":false},{"slot":9,"md":"10 Jan","tmax":3.5,"tmean":1.5,"tmin":-2.4,"rain":2.6,"sun":0.0,"wind":6.1,"anom":1.36,"inc":false,"hi":false,"lo":false},{"slot":10,"md":"11 Jan","tmax":-1.4,"tmean":-3.6,"tmin":-6.3,"rain":0.0,"sun":4.2,"wind":2.7,"anom":-3.75,"inc":false,"hi":false,"lo":false},{"slot":11,"md":"12 Jan","tmax":7.5,"tmean":1.7,"tmin":-5.3,"rain":6.8,"sun":0.0,"wind":4.2,"anom":1.51,"inc":false,"hi":false,"lo":false},{"slot":12,"md":"13 Jan","tmax":11.2,"tmean":7.6,"tmin":4.2,"rain":0.0,"sun":2.7,"wind":3.8,"anom":7.38,"inc":false,"hi":false,"lo":false},{"slot":13,"md":"14 Jan","tmax":12.7,"tmean":7.7,"tmin":4.5,"rain":0.0,"sun":5.0,"wind":4.2,"anom":7.5,"inc":false,"hi":false,"lo":false},{"slot":14,"md":"15 Jan","tmax":13.3,"tmean":7.1,"tmin":3.3,"rain":0.0,"sun":5.2,"wind":2.6,"anom":6.85,"inc":false,"hi":false,"lo":false},{"slot":15,"md":"16 Jan","tmax":12.1,"tmean":4.6,"tmin":-1.5,"rain":0.0,"sun":7.4,"wind":2.9,"anom":4.25,"inc":false,"hi":false,"lo":false},{"slot":16,"md":"17 Jan","tmax":-0.8,"tmean":-1.6,"tmin":-2.1,"rain":0.0,"sun":0.0,"wind":3.2,"anom":-1.96,"inc":false,"hi":false,"lo":false},{"slot":17,"md":"18 Jan","tmax":0.5,"tmean":-0.7,"tmin":-1.4,"rain":0.0,"sun":0.0,"wind":2.7,"anom":-1.05,"inc":false,"hi":false,"lo":false},{"slot":18,"md":"19 Jan","tmax":6.3,"tmean":1.0,"tmin":-2.1,"rain":0.0,"sun":8.0,"wind":2.6,"anom":0.69,"inc":false,"hi":false,"lo":false},{"slot":19,"md":"20 Jan","tmax":5.8,"tmean":0.5,"tmin":-2.7,"rain":0.0,"sun":8.1,"wind":2.1,"anom":0.19,"inc":false,"hi":false,"lo":false},{"slot":20,"md":"21 Jan","tmax":4.2,"tmean":-0.8,"tmin":-5.5,"rain":0.0,"sun":8.1,"wind":2.5,"anom":-1.2,"inc":false,"hi":false,"lo":false},{"slot":21,"md":"22 Jan","tmax":-3.9,"tmean":-5.8,"tmin":-8.3,"rain":0.0,"sun":1.4,"wind":2.4,"anom":-6.28,"inc":false,"hi":false,"lo":false},{"slot":22,"md":"23 Jan","tmax":-1.6,"tmean":-4.8,"tmin":-7.4,"rain":0.0,"sun":6.5,"wind":2.9,"anom":-5.33,"inc":false,"hi":false,"lo":false},{"slot":23,"md":"24 Jan","tmax":0.2,"tmean":-2.9,"tmin":-6.1,"rain":0.0,"sun":0.8,"wind":3.0,"anom":-3.46,"inc":false,"hi":false,"lo":false},{"slot":24,"md":"25 Jan","tmax":1.4,"tmean":-1.9,"tmin":-4.0,"rain":3.2,"sun":0.0,"wind":3.0,"anom":-2.44,"inc":false,"hi":false,"lo":false},{"slot":25,"md":"26 Jan","tmax":5.0,"tmean":3.7,"tmin":1.8,"rain":3.1,"sun":0.5,"wind":5.9,"anom":3.15,"inc":false,"hi":false,"lo":false},{"slot":26,"md":"27 Jan","tmax":7.5,"tmean":3.6,"tmin":0.2,"rain":0.0,"sun":7.4,"wind":3.1,"anom":3.0,"inc":false,"hi":false,"lo":false},{"slot":27,"md":"28 Jan","tmax":5.2,"tmean":2.7,"tmin":1.1,"rain":0.2,"sun":3.2,"wind":3.2,"anom":2.07,"inc":false,"hi":false,"lo":false},{"slot":28,"md":"29 Jan","tmax":3.2,"tmean":2.0,"tmin":0.5,"rain":6.4,"sun":0.0,"wind":3.9,"anom":1.26,"inc":false,"hi":false,"lo":false},{"slot":29,"md":"30 Jan","tmax":5.3,"tmean":2.5,"tmin":0.9,"rain":0.0,"sun":8.1,"wind":3.1,"anom":1.67,"inc":false,"hi":false,"lo":false},{"slot":30,"md":"31 Jan","tmax":5.1,"tmean":2.2,"tmin":0.8,"rain":0.0,"sun":7.0,"wind":3.4,"anom":1.25,"inc":false,"hi":false,"lo":false},{"slot":31,"md":"1 Feb","tmax":5.1,"tmean":1.6,"tmin":-0.1,"rain":0.1,"sun":2.8,"wind":2.8,"anom":0.52,"inc":false,"hi":false,"lo":false},{"slot":32,"md":"2 Feb","tmax":2.6,"tmean":0.2,"tmin":-2.7,"rain":0.0,"sun":5.4,"wind":3.9,"anom":-1.0,"inc":false,"hi":false,"lo":false},{"slot":33,"md":"3 Feb","tmax":6.9,"tmean":2.0,"tmin":-2.7,"rain":0.0,"sun":5.7,"wind":4.3,"anom":0.7,"inc":false,"hi":false,"lo":false},{"slot":34,"md":"4 Feb","tmax":2.1,"tmean":1.1,"tmin":-0.3,"rain":0.0,"sun":0.2,"wind":3.1,"anom":-0.27,"inc":false,"hi":false,"lo":false},{"slot":35,"md":"5 Feb","tmax":8.1,"tmean":2.7,"tmin":-0.3,"rain":0.0,"sun":6.1,"wind":2.6,"anom":1.29,"inc":false,"hi":false,"lo":false},{"slot":36,"md":"6 Feb","tmax":8.5,"tmean":4.6,"tmin":-0.3,"rain":0.0,"sun":1.2,"wind":4.8,"anom":3.21,"inc":false,"hi":false,"lo":false},{"slot":37,"md":"7 Feb","tmax":10.2,"tmean":8.0,"tmin":6.7,"rain":0.0,"sun":1.4,"wind":2.6,"anom":6.62,"inc":false,"hi":false,"lo":false},{"slot":38,"md":"8 Feb","tmax":8.2,"tmean":5.4,"tmin":1.2,"rain":0.0,"sun":4.2,"wind":3.8,"anom":4.01,"inc":false,"hi":false,"lo":false},{"slot":39,"md":"9 Feb","tmax":4.4,"tmean":3.0,"tmin":1.1,"rain":0.0,"sun":0.0,"wind":2.5,"anom":1.66,"inc":false,"hi":false,"lo":false},{"slot":40,"md":"10 Feb","tmax":8.7,"tmean":4.5,"tmin":-0.9,"rain":0.0,"sun":4.2,"wind":2.2,"anom":3.25,"inc":true,"hi":false,"lo":false},{"slot":41,"md":"11 Feb","tmax":11.1,"tmean":9.0,"tmin":6.9,"rain":0.3,"sun":2.8,"wind":8.0,"anom":7.86,"inc":false,"hi":false,"lo":false},{"slot":42,"md":"12 Feb","tmax":11.3,"tmean":7.7,"tmin":5.7,"rain":5.4,"sun":2.8,"wind":7.7,"anom":6.61,"inc":false,"hi":false,"lo":false},{"slot":43,"md":"13 Feb","tmax":10.4,"tmean":7.3,"tmin":5.3,"rain":0.8,"sun":2.2,"wind":6.6,"anom":6.25,"inc":false,"hi":false,"lo":false},{"slot":44,"md":"14 Feb","tmax":7.2,"tmean":3.9,"tmin":0.1,"rain":6.7,"sun":1.1,"wind":3.3,"anom":2.92,"inc":false,"hi":false,"lo":false},{"slot":45,"md":"15 Feb","tmax":0.3,"tmean":-0.5,"tmin":-1.3,"rain":3.1,"sun":0.0,"wind":2.9,"anom":-1.39,"inc":false,"hi":false,"lo":false},{"slot":46,"md":"16 Feb","tmax":8.5,"tmean":4.8,"tmin":-0.7,"rain":4.2,"sun":3.9,"wind":6.6,"anom":3.98,"inc":false,"hi":false,"lo":false},{"slot":47,"md":"17 Feb","tmax":6.3,"tmean":3.2,"tmin":0.8,"rain":3.1,"sun":1.7,"wind":6.2,"anom":2.39,"inc":false,"hi":false,"lo":false},{"slot":48,"md":"18 Feb","tmax":4.4,"tmean":2.0,"tmin":0.1,"rain":0.0,"sun":5.2,"wind":4.2,"anom":1.13,"inc":false,"hi":false,"lo":false},{"slot":49,"md":"19 Feb","tmax":1.8,"tmean":0.9,"tmin":0.3,"rain":17.5,"sun":0.0,"wind":4.4,"anom":-0.08,"inc":false,"hi":false,"lo":false},{"slot":50,"md":"20 Feb","tmax":3.8,"tmean":1.9,"tmin":0.2,"rain":2.3,"sun":0.0,"wind":2.3,"anom":0.85,"inc":false,"hi":false,"lo":false},{"slot":51,"md":"21 Feb","tmax":7.6,"tmean":5.4,"tmin":3.3,"rain":8.0,"sun":0.0,"wind":5.8,"anom":4.16,"inc":false,"hi":false,"lo":false},{"slot":52,"md":"22 Feb","tmax":12.2,"tmean":9.4,"tmin":6.6,"rain":4.1,"sun":0.3,"wind":5.4,"anom":7.92,"inc":false,"hi":false,"lo":false},{"slot":53,"md":"23 Feb","tmax":12.0,"tmean":9.8,"tmin":8.0,"rain":5.1,"sun":1.1,"wind":7.0,"anom":8.1,"inc":false,"hi":false,"lo":false},{"slot":54,"md":"24 Feb","tmax":8.6,"tmean":7.7,"tmin":6.8,"rain":19.2,"sun":0.0,"wind":5.1,"anom":5.82,"inc":false,"hi":false,"lo":false},{"slot":55,"md":"25 Feb","tmax":13.1,"tmean":8.5,"tmin":5.4,"rain":0.0,"sun":10.4,"wind":3.4,"anom":6.39,"inc":false,"hi":false,"lo":false},{"slot":56,"md":"26 Feb","tmax":18.4,"tmean":10.8,"tmin":3.7,"rain":0.0,"sun":10.3,"wind":3.1,"anom":8.54,"inc":false,"hi":true,"lo":false},{"slot":57,"md":"27 Feb","tmax":19.2,"tmean":12.7,"tmin":7.4,"rain":0.0,"sun":10.6,"wind":2.7,"anom":10.34,"inc":false,"hi":true,"lo":false},{"slot":58,"md":"28 Feb","tmax":16.3,"tmean":11.8,"tmin":6.2,"rain":0.0,"sun":9.4,"wind":3.6,"anom":9.34,"inc":false,"hi":false,"lo":false},{"slot":60,"md":"1 Mar","tmax":10.2,"tmean":8.4,"tmin":6.3,"rain":0.4,"sun":0.2,"wind":2.3,"anom":5.62,"inc":false,"hi":false,"lo":false},{"slot":61,"md":"2 Mar","tmax":12.4,"tmean":7.7,"tmin":3.1,"rain":0.0,"sun":7.3,"wind":3.0,"anom":4.69,"inc":false,"hi":false,"lo":false},{"slot":62,"md":"3 Mar","tmax":10.3,"tmean":6.4,"tmin":4.0,"rain":0.0,"sun":5.6,"wind":2.3,"anom":3.19,"inc":false,"hi":false,"lo":false},{"slot":63,"md":"4 Mar","tmax":10.5,"tmean":5.6,"tmin":3.3,"rain":0.1,"sun":6.2,"wind":2.7,"anom":2.2,"inc":false,"hi":false,"lo":false},{"slot":64,"md":"5 Mar","tmax":14.1,"tmean":7.9,"tmin":2.4,"rain":0.0,"sun":9.0,"wind":4.1,"anom":4.37,"inc":false,"hi":false,"lo":false},{"slot":65,"md":"6 Mar","tmax":16.5,"tmean":10.4,"tmin":3.6,"rain":0.0,"sun":10.3,"wind":2.9,"anom":6.73,"inc":false,"hi":false,"lo":false},{"slot":66,"md":"7 Mar","tmax":15.9,"tmean":10.5,"tmin":4.1,"rain":0.0,"sun":10.6,"wind":3.1,"anom":6.73,"inc":false,"hi":false,"lo":false},{"slot":67,"md":"8 Mar","tmax":15.4,"tmean":10.4,"tmin":4.8,"rain":0.0,"sun":9.7,"wind":2.6,"anom":6.51,"inc":false,"hi":false,"lo":false},{"slot":68,"md":"9 Mar","tmax":16.0,"tmean":11.0,"tmin":6.5,"rain":0.0,"sun":2.4,"wind":2.1,"anom":6.93,"inc":false,"hi":false,"lo":false},{"slot":69,"md":"10 Mar","tmax":18.1,"tmean":12.8,"tmin":8.0,"rain":0.0,"sun":10.3,"wind":2.5,"anom":8.5,"inc":false,"hi":false,"lo":false},{"slot":70,"md":"11 Mar","tmax":15.5,"tmean":11.7,"tmin":8.8,"rain":2.4,"sun":7.0,"wind":4.3,"anom":7.19,"inc":false,"hi":false,"lo":false},{"slot":71,"md":"12 Mar","tmax":12.7,"tmean":8.5,"tmin":5.0,"rain":3.1,"sun":3.2,"wind":3.9,"anom":3.79,"inc":false,"hi":false,"lo":false},{"slot":72,"md":"13 Mar","tmax":17.2,"tmean":10.6,"tmin":3.6,"rain":0.0,"sun":10.9,"wind":3.0,"anom":5.69,"inc":false,"hi":false,"lo":false},{"slot":73,"md":"14 Mar","tmax":12.7,"tmean":7.3,"tmin":3.5,"rain":1.0,"sun":4.4,"wind":5.4,"anom":2.16,"inc":false,"hi":false,"lo":false},{"slot":74,"md":"15 Mar","tmax":7.3,"tmean":5.1,"tmin":3.2,"rain":0.0,"sun":0.2,"wind":2.6,"anom":-0.2,"inc":false,"hi":false,"lo":false},{"slot":75,"md":"16 Mar","tmax":8.8,"tmean":5.1,"tmin":2.0,"rain":5.9,"sun":3.8,"wind":6.7,"anom":-0.33,"inc":false,"hi":false,"lo":false},{"slot":76,"md":"17 Mar","tmax":6.5,"tmean":4.0,"tmin":1.7,"rain":0.3,"sun":1.2,"wind":2.6,"anom":-1.57,"inc":false,"hi":false,"lo":false},{"slot":77,"md":"18 Mar","tmax":10.7,"tmean":5.3,"tmin":-0.2,"rain":0.0,"sun":7.4,"wind":6.9,"anom":-0.42,"inc":false,"hi":false,"lo":false},{"slot":78,"md":"19 Mar","tmax":13.0,"tmean":7.9,"tmin":3.0,"rain":0.0,"sun":9.8,"wind":4.5,"anom":2.12,"inc":false,"hi":false,"lo":false},{"slot":79,"md":"20 Mar","tmax":12.9,"tmean":8.5,"tmin":2.9,"rain":0.0,"sun":10.7,"wind":3.4,"anom":2.62,"inc":false,"hi":false,"lo":false},{"slot":80,"md":"21 Mar","tmax":10.8,"tmean":7.0,"tmin":4.1,"rain":0.0,"sun":2.4,"wind":3.9,"anom":1.01,"inc":false,"hi":false,"lo":false},{"slot":81,"md":"22 Mar","tmax":13.9,"tmean":7.7,"tmin":2.2,"rain":0.0,"sun":11.2,"wind":4.3,"anom":1.58,"inc":false,"hi":false,"lo":false},{"slot":82,"md":"23 Mar","tmax":12.7,"tmean":8.3,"tmin":2.9,"rain":0.0,"sun":6.1,"wind":3.1,"anom":2.04,"inc":false,"hi":false,"lo":false},{"slot":83,"md":"24 Mar","tmax":15.7,"tmean":10.1,"tmin":5.1,"rain":0.0,"sun":9.4,"wind":3.2,"anom":3.69,"inc":false,"hi":false,"lo":false},{"slot":84,"md":"25 Mar","tmax":14.6,"tmean":8.1,"tmin":2.3,"rain":2.3,"sun":4.9,"wind":8.6,"anom":1.52,"inc":false,"hi":false,"lo":false},{"slot":85,"md":"26 Mar","tmax":4.9,"tmean":3.0,"tmin":0.7,"rain":1.4,"sun":1.8,"wind":4.5,"anom":-3.72,"inc":false,"hi":false,"lo":false},{"slot":86,"md":"27 Mar","tmax":6.3,"tmean":2.7,"tmin":-0.3,"rain":0.0,"sun":2.3,"wind":2.8,"anom":-4.22,"inc":false,"hi":false,"lo":false},{"slot":87,"md":"28 Mar","tmax":8.8,"tmean":4.4,"tmin":-0.3,"rain":1.4,"sun":11.5,"wind":4.1,"anom":-2.67,"inc":false,"hi":false,"lo":false},{"slot":88,"md":"29 Mar","tmax":4.6,"tmean":2.6,"tmin":1.0,"rain":2.5,"sun":0.0,"wind":3.3,"anom":-4.51,"inc":false,"hi":false,"lo":false},{"slot":89,"md":"30 Mar","tmax":6.5,"tmean":3.1,"tmin":1.3,"rain":4.6,"sun":2.8,"wind":7.4,"anom":-4.09,"inc":false,"hi":false,"lo":false},{"slot":90,"md":"31 Mar","tmax":5.8,"tmean":3.7,"tmin":1.7,"rain":0.1,"sun":0.8,"wind":4.1,"anom":-3.62,"inc":false,"hi":false,"lo":false},{"slot":91,"md":"1 Apr","tmax":7.8,"tmean":5.4,"tmin":2.1,"rain":0.0,"sun":3.5,"wind":3.8,"anom":-2.0,"inc":false,"hi":false,"lo":false},{"slot":92,"md":"2 Apr","tmax":9.3,"tmean":6.5,"tmin":2.7,"rain":0.0,"sun":1.3,"wind":2.9,"anom":-0.98,"inc":false,"hi":false,"lo":false},{"slot":93,"md":"3 Apr","tmax":13.5,"tmean":9.7,"tmin":3.7,"rain":0.0,"sun":8.7,"wind":3.9,"anom":2.09,"inc":false,"hi":false,"lo":false},{"slot":94,"md":"4 Apr","tmax":13.3,"tmean":11.2,"tmin":7.8,"rain":2.7,"sun":0.2,"wind":5.0,"anom":3.48,"inc":false,"hi":false,"lo":false},{"slot":95,"md":"5 Apr","tmax":23.3,"tmean":16.2,"tmin":8.0,"rain":0.6,"sun":10.9,"wind":6.7,"anom":8.42,"inc":false,"hi":false,"lo":false},{"slot":96,"md":"6 Apr","tmax":17.4,"tmean":13.4,"tmin":10.7,"rain":0.0,"sun":10.4,"wind":3.2,"anom":5.59,"inc":false,"hi":false,"lo":false},{"slot":97,"md":"7 Apr","tmax":19.6,"tmean":13.8,"tmin":8.1,"rain":0.0,"sun":12.7,"wind":3.0,"anom":5.96,"inc":false,"hi":false,"lo":false},{"slot":98,"md":"8 Apr","tmax":17.2,"tmean":11.7,"tmin":6.1,"rain":0.0,"sun":12.8,"wind":3.1,"anom":3.86,"inc":false,"hi":false,"lo":false},{"slot":99,"md":"9 Apr","tmax":15.9,"tmean":11.6,"tmin":5.8,"rain":0.0,"sun":7.2,"wind":2.3,"anom":3.73,"inc":false,"hi":false,"lo":false},{"slot":100,"md":"10 Apr","tmax":12.1,"tmean":10.4,"tmin":8.1,"rain":1.9,"sun":0.0,"wind":3.9,"anom":2.56,"inc":false,"hi":false,"lo":false},{"slot":101,"md":"11 Apr","tmax":18.1,"tmean":12.2,"tmin":6.5,"rain":0.0,"sun":9.5,"wind":4.2,"anom":4.39,"inc":false,"hi":false,"lo":false},{"slot":102,"md":"12 Apr","tmax":11.7,"tmean":10.2,"tmin":8.9,"rain":0.5,"sun":0.0,"wind":2.7,"anom":2.34,"inc":false,"hi":false,"lo":false},{"slot":103,"md":"13 Apr","tmax":13.3,"tmean":10.2,"tmin":7.3,"rain":0.0,"sun":0.0,"wind":3.2,"anom":2.19,"inc":false,"hi":false,"lo":false},{"slot":104,"md":"14 Apr","tmax":10.5,"tmean":9.2,"tmin":8.0,"rain":0.0,"sun":0.0,"wind":3.4,"anom":0.96,"inc":false,"hi":false,"lo":false},{"slot":105,"md":"15 Apr","tmax":12.8,"tmean":11.0,"tmin":8.6,"rain":0.0,"sun":0.0,"wind":3.0,"anom":2.53,"inc":false,"hi":false,"lo":false},{"slot":106,"md":"16 Apr","tmax":18.6,"tmean":14.2,"tmin":10.9,"rain":0.0,"sun":7.4,"wind":3.6,"anom":5.5,"inc":false,"hi":false,"lo":false},{"slot":107,"md":"17 Apr","tmax":20.5,"tmean":15.6,"tmin":8.9,"rain":0.0,"sun":11.8,"wind":3.7,"anom":6.72,"inc":false,"hi":false,"lo":false},{"slot":108,"md":"18 Apr","tmax":21.2,"tmean":15.4,"tmin":10.3,"rain":0.0,"sun":6.6,"wind":2.6,"anom":6.25,"inc":true,"hi":false,"lo":false},{"slot":109,"md":"19 Apr","tmax":16.4,"tmean":13.3,"tmin":8.1,"rain":0.7,"sun":2.4,"wind":5.1,"anom":3.84,"inc":false,"hi":false,"lo":false},{"slot":110,"md":"20 Apr","tmax":14.5,"tmean":10.4,"tmin":6.1,"rain":0.0,"sun":10.8,"wind":4.0,"anom":0.65,"inc":false,"hi":false,"lo":false},{"slot":111,"md":"21 Apr","tmax":11.0,"tmean":8.1,"tmin":5.0,"rain":0.0,"sun":8.4,"wind":5.1,"anom":-1.95,"inc":false,"hi":false,"lo":false},{"slot":112,"md":"22 Apr","tmax":14.1,"tmean":9.3,"tmin":3.0,"rain":0.0,"sun":13.4,"wind":4.8,"anom":-0.99,"inc":false,"hi":false,"lo":false},{"slot":113,"md":"23 Apr","tmax":19.1,"tmean":12.8,"tmin":4.8,"rain":0.0,"sun":13.0,"wind":3.7,"anom":2.27,"inc":false,"hi":false,"lo":false},{"slot":114,"md":"24 Apr","tmax":21.1,"tmean":14.7,"tmin":7.2,"rain":0.0,"sun":12.6,"wind":4.3,"anom":3.89,"inc":false,"hi":false,"lo":false},{"slot":115,"md":"25 Apr","tmax":22.3,"tmean":16.2,"tmin":8.2,"rain":0.0,"sun":12.7,"wind":4.2,"anom":5.06,"inc":false,"hi":false,"lo":false},{"slot":116,"md":"26 Apr","tmax":20.3,"tmean":15.1,"tmin":10.0,"rain":0.0,"sun":8.4,"wind":3.2,"anom":3.67,"inc":false,"hi":false,"lo":false},{"slot":117,"md":"27 Apr","tmax":20.1,"tmean":15.0,"tmin":8.5,"rain":0.0,"sun":8.2,"wind":2.8,"anom":3.34,"inc":false,"hi":false,"lo":false},{"slot":118,"md":"28 Apr","tmax":19.7,"tmean":14.9,"tmin":8.8,"rain":0.0,"sun":4.2,"wind":4.8,"anom":3.06,"inc":false,"hi":false,"lo":false},{"slot":119,"md":"29 Apr","tmax":17.6,"tmean":12.9,"tmin":7.9,"rain":0.0,"sun":10.5,"wind":5.4,"anom":0.94,"inc":false,"hi":false,"lo":false},{"slot":120,"md":"30 Apr","tmax":14.5,"tmean":9.7,"tmin":4.1,"rain":0.0,"sun":13.8,"wind":6.3,"anom":-2.35,"inc":false,"hi":false,"lo":false},{"slot":121,"md":"1 May","tmax":20.0,"tmean":13.6,"tmin":5.0,"rain":0.0,"sun":13.8,"wind":5.4,"anom":1.47,"inc":false,"hi":false,"lo":false},{"slot":122,"md":"2 May","tmax":25.7,"tmean":18.4,"tmin":9.0,"rain":0.0,"sun":13.7,"wind":3.0,"anom":6.12,"inc":false,"hi":false,"lo":false},{"slot":123,"md":"3 May","tmax":27.0,"tmean":20.6,"tmin":12.5,"rain":0.0,"sun":11.2,"wind":4.3,"anom":8.21,"inc":false,"hi":true,"lo":false},{"slot":124,"md":"4 May","tmax":23.9,"tmean":19.5,"tmin":15.1,"rain":0.0,"sun":8.2,"wind":4.7,"anom":7.01,"inc":false,"hi":true,"lo":false},{"slot":125,"md":"5 May","tmax":23.8,"tmean":17.4,"tmin":12.9,"rain":2.2,"sun":7.8,"wind":3.7,"anom":4.74,"inc":false,"hi":false,"lo":false},{"slot":126,"md":"6 May","tmax":18.8,"tmean":14.0,"tmin":10.6,"rain":3.4,"sun":3.2,"wind":5.8,"anom":1.18,"inc":false,"hi":false,"lo":false},{"slot":127,"md":"7 May","tmax":15.6,"tmean":12.5,"tmin":10.0,"rain":0.0,"sun":4.9,"wind":5.2,"anom":-0.49,"inc":false,"hi":false,"lo":false},{"slot":128,"md":"8 May","tmax":19.4,"tmean":14.5,"tmin":8.9,"rain":0.0,"sun":11.4,"wind":3.0,"anom":1.37,"inc":false,"hi":false,"lo":false},{"slot":129,"md":"9 May","tmax":21.5,"tmean":16.4,"tmin":10.4,"rain":0.0,"sun":9.8,"wind":4.2,"anom":3.17,"inc":false,"hi":false,"lo":false},{"slot":130,"md":"10 May","tmax":22.6,"tmean":16.5,"tmin":10.9,"rain":12.8,"sun":9.9,"wind":4.3,"anom":3.14,"inc":false,"hi":false,"lo":false},{"slot":131,"md":"11 May","tmax":16.8,"tmean":13.1,"tmin":5.5,"rain":6.7,"sun":2.2,"wind":7.2,"anom":-0.4,"inc":false,"hi":false,"lo":false},{"slot":132,"md":"12 May","tmax":10.2,"tmean":6.9,"tmin":4.2,"rain":1.3,"sun":5.8,"wind":7.2,"anom":-6.75,"inc":false,"hi":false,"lo":false},{"slot":133,"md":"13 May","tmax":14.8,"tmean":10.9,"tmin":4.6,"rain":0.0,"sun":7.3,"wind":6.1,"anom":-2.88,"inc":false,"hi":false,"lo":false},{"slot":134,"md":"14 May","tmax":13.0,"tmean":10.0,"tmin":7.3,"rain":1.3,"sun":2.1,"wind":5.6,"anom":-3.9,"inc":false,"hi":false,"lo":false},{"slot":135,"md":"15 May","tmax":14.6,"tmean":9.7,"tmin":7.0,"rain":3.2,"sun":4.2,"wind":3.9,"anom":-4.26,"inc":false,"hi":false,"lo":false},{"slot":136,"md":"16 May","tmax":12.3,"tmean":8.5,"tmin":6.6,"rain":1.9,"sun":2.8,"wind":4.2,"anom":-5.54,"inc":false,"hi":false,"lo":false},{"slot":137,"md":"17 May","tmax":15.7,"tmean":11.5,"tmin":5.3,"rain":0.0,"sun":8.8,"wind":2.4,"anom":-2.66,"inc":false,"hi":false,"lo":false},{"slot":138,"md":"18 May","tmax":19.2,"tmean":12.9,"tmin":6.4,"rain":0.7,"sun":8.6,"wind":5.3,"anom":-1.41,"inc":false,"hi":false,"lo":false},{"slot":139,"md":"19 May","tmax":18.3,"tmean":14.3,"tmin":8.8,"rain":4.7,"sun":5.5,"wind":2.8,"anom":-0.16,"inc":false,"hi":false,"lo":false},{"slot":140,"md":"20 May","tmax":18.0,"tmean":14.6,"tmin":12.6,"rain":2.6,"sun":2.6,"wind":5.2,"anom":0.04,"inc":false,"hi":false,"lo":false},{"slot":141,"md":"21 May","tmax":21.7,"tmean":17.3,"tmin":12.9,"rain":0.0,"sun":8.5,"wind":3.1,"anom":2.7,"inc":false,"hi":false,"lo":false},{"slot":142,"md":"22 May","tmax":24.3,"tmean":19.4,"tmin":12.1,"rain":0.0,"sun":13.9,"wind":4.1,"anom":4.77,"inc":false,"hi":false,"lo":false},{"slot":143,"md":"23 May","tmax":27.0,"tmean":22.0,"tmin":14.6,"rain":0.0,"sun":14.1,"wind":4.5,"anom":7.35,"inc":false,"hi":true,"lo":false},{"slot":144,"md":"24 May","tmax":30.1,"tmean":24.7,"tmin":16.7,"rain":0.0,"sun":12.6,"wind":2.6,"anom":10.06,"inc":false,"hi":true,"lo":false},{"slot":145,"md":"25 May","tmax":30.2,"tmean":25.1,"tmin":18.9,"rain":0.0,"sun":13.9,"wind":2.8,"anom":10.42,"inc":false,"hi":true,"lo":false},{"slot":146,"md":"26 May","tmax":31.2,"tmean":25.7,"tmin":18.4,"rain":0.0,"sun":14.1,"wind":3.2,"anom":10.93,"inc":false,"hi":true,"lo":false},{"slot":147,"md":"27 May","tmax":29.8,"tmean":25.2,"tmin":20.0,"rain":0.0,"sun":11.7,"wind":4.4,"anom":10.31,"inc":false,"hi":false,"lo":false},{"slot":148,"md":"28 May","tmax":26.3,"tmean":21.9,"tmin":17.3,"rain":0.0,"sun":14.3,"wind":3.4,"anom":6.94,"inc":false,"hi":false,"lo":false},{"slot":149,"md":"29 May","tmax":28.1,"tmean":22.8,"tmin":16.3,"rain":0.0,"sun":14.2,"wind":2.6,"anom":7.76,"inc":false,"hi":false,"lo":false},{"slot":150,"md":"30 May","tmax":29.0,"tmean":23.5,"tmin":16.6,"rain":0.0,"sun":8.6,"wind":4.7,"anom":8.36,"inc":false,"hi":false,"lo":false},{"slot":151,"md":"31 May","tmax":29.2,"tmean":21.2,"tmin":16.7,"rain":2.3,"sun":6.9,"wind":6.1,"anom":5.96,"inc":false,"hi":false,"lo":false},{"slot":152,"md":"1 Jun","tmax":23.6,"tmean":18.9,"tmin":15.1,"rain":0.0,"sun":5.4,"wind":4.3,"anom":3.56,"inc":false,"hi":false,"lo":false},{"slot":153,"md":"2 Jun","tmax":25.2,"tmean":18.8,"tmin":13.7,"rain":0.7,"sun":6.4,"wind":6.9,"anom":3.39,"inc":false,"hi":false,"lo":false},{"slot":154,"md":"3 Jun","tmax":17.2,"tmean":14.8,"tmin":12.4,"rain":3.9,"sun":3.1,"wind":5.1,"anom":-0.7,"inc":false,"hi":false,"lo":false},{"slot":155,"md":"4 Jun","tmax":25.1,"tmean":17.2,"tmin":11.6,"rain":5.9,"sun":8.8,"wind":6.1,"anom":1.63,"inc":false,"hi":false,"lo":false},{"slot":156,"md":"5 Jun","tmax":19.1,"tmean":14.8,"tmin":10.9,"rain":3.4,"sun":3.6,"wind":3.9,"anom":-0.88,"inc":false,"hi":false,"lo":false},{"slot":157,"md":"6 Jun","tmax":23.5,"tmean":18.8,"tmin":11.4,"rain":0.0,"sun":10.6,"wind":3.6,"anom":3.02,"inc":false,"hi":false,"lo":false},{"slot":158,"md":"7 Jun","tmax":24.3,"tmean":20.3,"tmin":16.3,"rain":0.1,"sun":7.7,"wind":3.5,"anom":4.37,"inc":false,"hi":false,"lo":false},{"slot":159,"md":"8 Jun","tmax":27.9,"tmean":22.2,"tmin":15.2,"rain":0.2,"sun":11.5,"wind":4.6,"anom":6.12,"inc":false,"hi":false,"lo":false},{"slot":160,"md":"9 Jun","tmax":18.8,"tmean":15.4,"tmin":13.6,"rain":8.3,"sun":0.0,"wind":3.7,"anom":-0.71,"inc":false,"hi":false,"lo":false},{"slot":161,"md":"10 Jun","tmax":13.7,"tmean":11.6,"tmin":10.1,"rain":18.4,"sun":0.0,"wind":3.7,"anom":-4.52,"inc":false,"hi":false,"lo":false},{"slot":162,"md":"11 Jun","tmax":15.8,"tmean":13.0,"tmin":9.3,"rain":3.2,"sun":5.3,"wind":5.8,"anom":-3.17,"inc":false,"hi":false,"lo":false},{"slot":163,"md":"12 Jun","tmax":17.2,"tmean":14.0,"tmin":10.6,"rain":7.3,"sun":0.1,"wind":5.3,"anom":-2.31,"inc":false,"hi":false,"lo":false},{"slot":164,"md":"13 Jun","tmax":26.3,"tmean":21.4,"tmin":16.2,"rain":0.0,"sun":10.2,"wind":8.1,"anom":4.94,"inc":false,"hi":false,"lo":false},{"slot":165,"md":"14 Jun","tmax":22.1,"tmean":18.1,"tmin":14.9,"rain":0.0,"sun":6.6,"wind":4.7,"anom":1.46,"inc":false,"hi":false,"lo":false},{"slot":166,"md":"15 Jun","tmax":23.0,"tmean":18.5,"tmin":14.0,"rain":0.0,"sun":13.3,"wind":5.1,"anom":1.72,"inc":false,"hi":false,"lo":false},{"slot":167,"md":"16 Jun","tmax":22.5,"tmean":18.9,"tmin":12.8,"rain":0.2,"sun":1.7,"wind":4.6,"anom":2.08,"inc":false,"hi":false,"lo":false},{"slot":168,"md":"17 Jun","tmax":27.9,"tmean":23.4,"tmin":18.6,"rain":0.0,"sun":9.5,"wind":4.6,"anom":6.57,"inc":false,"hi":false,"lo":false},{"slot":169,"md":"18 Jun","tmax":30.6,"tmean":25.9,"tmin":19.7,"rain":0.0,"sun":14.0,"wind":3.5,"anom":9.03,"inc":false,"hi":false,"lo":false},{"slot":170,"md":"19 Jun","tmax":33.0,"tmean":27.5,"tmin":20.5,"rain":0.0,"sun":12.6,"wind":4.0,"anom":10.51,"inc":false,"hi":false,"lo":false},{"slot":171,"md":"20 Jun","tmax":33.3,"tmean":28.0,"tmin":22.0,"rain":0.0,"sun":12.7,"wind":3.8,"anom":10.84,"inc":false,"hi":false,"lo":false},{"slot":172,"md":"21 Jun","tmax":32.8,"tmean":27.0,"tmin":22.1,"rain":0.0,"sun":7.1,"wind":3.8,"anom":9.68,"inc":false,"hi":true,"lo":false},{"slot":173,"md":"22 Jun","tmax":32.7,"tmean":27.8,"tmin":21.1,"rain":0.0,"sun":11.7,"wind":3.3,"anom":10.36,"inc":false,"hi":false,"lo":false},{"slot":174,"md":"23 Jun","tmax":33.1,"tmean":27.9,"tmin":22.2,"rain":0.0,"sun":10.9,"wind":3.3,"anom":10.31,"inc":false,"hi":false,"lo":false},{"slot":175,"md":"24 Jun","tmax":32.4,"tmean":28.7,"tmin":23.3,"rain":0.0,"sun":11.4,"wind":3.0,"anom":10.93,"inc":false,"hi":false,"lo":false},{"slot":176,"md":"25 Jun","tmax":33.3,"tmean":29.2,"tmin":22.8,"rain":0.0,"sun":14.4,"wind":4.6,"anom":11.25,"inc":false,"hi":true,"lo":false},{"slot":177,"md":"26 Jun","tmax":33.7,"tmean":29.4,"tmin":23.8,"rain":0.0,"sun":14.4,"wind":4.1,"anom":11.33,"inc":false,"hi":true,"lo":false},{"slot":178,"md":"27 Jun","tmax":35.9,"tmean":30.6,"tmin":23.0,"rain":0.0,"sun":14.3,"wind":3.8,"anom":12.47,"inc":false,"hi":true,"lo":false},{"slot":179,"md":"28 Jun","tmax":34.8,"tmean":30.0,"tmin":25.4,"rain":0.0,"sun":11.4,"wind":6.1,"anom":11.79,"inc":false,"hi":true,"lo":false},{"slot":180,"md":"29 Jun","tmax":30.1,"tmean":25.0,"tmin":18.8,"rain":26.8,"sun":8.7,"wind":5.2,"anom":6.78,"inc":false,"hi":false,"lo":false},{"slot":181,"md":"30 Jun","tmax":28.0,"tmean":23.9,"tmin":19.5,"rain":0.0,"sun":8.4,"wind":3.2,"anom":5.68,"inc":false,"hi":false,"lo":false},{"slot":182,"md":"1 Jul","tmax":22.0,"tmean":18.9,"tmin":16.7,"rain":22.8,"sun":1.4,"wind":3.7,"anom":0.62,"inc":false,"hi":false,"lo":false},{"slot":183,"md":"2 Jul","tmax":26.7,"tmean":22.1,"tmin":15.0,"rain":0.0,"sun":10.2,"wind":4.0,"anom":3.71,"inc":false,"hi":false,"lo":false},{"slot":184,"md":"3 Jul","tmax":25.2,"tmean":21.5,"tmin":17.7,"rain":0.0,"sun":10.9,"wind":4.1,"anom":3.07,"inc":false,"hi":false,"lo":false},{"slot":185,"md":"4 Jul","tmax":27.1,"tmean":22.2,"tmin":16.3,"rain":0.0,"sun":14.2,"wind":5.1,"anom":3.74,"inc":false,"hi":false,"lo":false},{"slot":186,"md":"5 Jul","tmax":24.7,"tmean":20.2,"tmin":16.7,"rain":5.7,"sun":2.0,"wind":5.0,"anom":1.74,"inc":false,"hi":false,"lo":false},{"slot":187,"md":"6 Jul","tmax":25.4,"tmean":21.4,"tmin":16.1,"rain":2.5,"sun":5.1,"wind":4.5,"anom":2.88,"inc":false,"hi":false,"lo":false},{"slot":188,"md":"7 Jul","tmax":29.5,"tmean":25.6,"tmin":20.1,"rain":0.0,"sun":7.0,"wind":6.8,"anom":7.04,"inc":false,"hi":false,"lo":false},{"slot":189,"md":"8 Jul","tmax":23.8,"tmean":21.5,"tmin":18.9,"rain":0.3,"sun":2.9,"wind":4.9,"anom":2.96,"inc":false,"hi":false,"lo":false},{"slot":190,"md":"9 Jul","tmax":26.1,"tmean":22.0,"tmin":17.2,"rain":0.0,"sun":12.3,"wind":3.6,"anom":3.4,"inc":false,"hi":false,"lo":false},{"slot":191,"md":"10 Jul","tmax":28.5,"tmean":24.2,"tmin":18.6,"rain":0.0,"sun":14.4,"wind":2.8,"anom":5.56,"inc":false,"hi":false,"lo":false},{"slot":192,"md":"11 Jul","tmax":30.6,"tmean":25.0,"tmin":19.2,"rain":0.0,"sun":14.3,"wind":3.6,"anom":6.4,"inc":false,"hi":false,"lo":false},{"slot":193,"md":"12 Jul","tmax":27.6,"tmean":23.6,"tmin":18.1,"rain":0.0,"sun":14.4,"wind":3.7,"anom":5.0,"inc":false,"hi":false,"lo":false},{"slot":194,"md":"13 Jul","tmax":30.6,"tmean":25.5,"tmin":18.9,"rain":0.0,"sun":11.6,"wind":4.9,"anom":6.86,"inc":false,"hi":false,"lo":false},{"slot":195,"md":"14 Jul","tmax":29.4,"tmean":23.4,"tmin":18.2,"rain":15.0,"sun":7.7,"wind":4.9,"anom":4.64,"inc":false,"hi":false,"lo":false},{"slot":196,"md":"15 Jul","tmax":24.0,"tmean":21.1,"tmin":18.3,"rain":0.1,"sun":1.3,"wind":3.1,"anom":2.16,"inc":false,"hi":false,"lo":false},{"slot":197,"md":"16 Jul","tmax":31.7,"tmean":24.3,"tmin":18.4,"rain":5.3,"sun":11.9,"wind":5.1,"anom":5.19,"inc":false,"hi":false,"lo":false},{"slot":198,"md":"17 Jul","tmax":29.1,"tmean":22.7,"tmin":18.0,"rain":0.0,"sun":7.1,"wind":4.7,"anom":3.56,"inc":false,"hi":false,"lo":false},{"slot":199,"md":"18 Jul","tmax":25.4,"tmean":21.9,"tmin":18.4,"rain":4.7,"sun":11.1,"wind":4.3,"anom":2.75,"inc":false,"hi":false,"lo":false},{"slot":200,"md":"19 Jul","tmax":22.5,"tmean":19.3,"tmin":16.8,"rain":0.5,"sun":4.5,"wind":4.2,"anom":0.11,"inc":false,"hi":false,"lo":false},{"slot":201,"md":"20 Jul","tmax":23.9,"tmean":19.5,"tmin":15.2,"rain":0.0,"sun":11.9,"wind":3.4,"anom":0.25,"inc":false,"hi":false,"lo":false},{"slot":202,"md":"21 Jul","tmax":22.8,"tmean":18.6,"tmin":13.9,"rain":0.0,"sun":7.8,"wind":3.5,"anom":-0.67,"inc":false,"hi":false,"lo":false},{"slot":203,"md":"22 Jul","tmax":25.1,"tmean":20.4,"tmin":14.3,"rain":0.0,"sun":10.7,"wind":3.5,"anom":1.06,"inc":false,"hi":false,"lo":false},{"slot":204,"md":"23 Jul","tmax":23.0,"tmean":18.8,"tmin":16.1,"rain":0.0,"sun":9.0,"wind":5.0,"anom":-0.64,"inc":false,"hi":false,"lo":false},{"slot":205,"md":"24 Jul","tmax":25.9,"tmean":20.6,"tmin":14.0,"rain":0.0,"sun":13.8,"wind":2.8,"anom":1.13,"inc":false,"hi":false,"lo":false},{"slot":206,"md":"25 Jul","tmax":31.8,"tmean":25.0,"tmin":15.6,"rain":0.0,"sun":11.6,"wind":4.7,"anom":5.49,"inc":false,"hi":false,"lo":false},{"slot":207,"md":"26 Jul","tmax":26.1,"tmean":23.1,"tmin":21.1,"rain":0.0,"sun":4.3,"wind":5.2,"anom":3.46,"inc":false,"hi":false,"lo":false},{"slot":208,"md":"27 Jul","tmax":24.2,"tmean":21.0,"tmin":15.7,"rain":1.6,"sun":2.5,"wind":6.0,"anom":1.29,"inc":false,"hi":false,"lo":false},{"slot":209,"md":"28 Jul","tmax":29.5,"tmean":23.8,"tmin":17.0,"rain":0.0,"sun":13.9,"wind":3.1,"anom":4.1,"inc":false,"hi":false,"lo":false},{"slot":210,"md":"29 Jul","tmax":34.7,"tmean":27.9,"tmin":18.7,"rain":0.0,"sun":13.0,"wind":3.1,"anom":8.24,"inc":false,"hi":true,"lo":false},{"slot":211,"md":"30 Jul","tmax":36.9,"tmean":30.3,"tmin":24.2,"rain":0.0,"sun":13.1,"wind":4.5,"anom":10.74,"inc":false,"hi":true,"lo":false},{"slot":212,"md":"31 Jul","tmax":36.2,"tmean":27.3,"tmin":21.2,"rain":1.2,"sun":10.2,"wind":4.9,"anom":7.82,"inc":false,"hi":true,"lo":false},{"slot":213,"md":"1 Aug","tmax":28.9,"tmean":23.2,"tmin":19.8,"rain":5.5,"sun":4.8,"wind":2.8,"anom":3.71,"inc":false,"hi":false,"lo":false},{"slot":214,"md":"2 Aug","tmax":29.8,"tmean":23.9,"tmin":18.3,"rain":0.0,"sun":12.3,"wind":4.3,"anom":4.4,"inc":false,"hi":false,"lo":false},{"slot":215,"md":"3 Aug","tmax":35.4,"tmean":27.8,"tmin":19.7,"rain":1.1,"sun":9.5,"wind":3.2,"anom":8.3,"inc":false,"hi":true,"lo":false},{"slot":216,"md":"4 Aug","tmax":36.7,"tmean":29.9,"tmin":22.3,"rain":0.1,"sun":13.1,"wind":3.3,"anom":10.41,"inc":false,"hi":true,"lo":false},{"slot":217,"md":"5 Aug","tmax":33.7,"tmean":27.5,"tmin":20.6,"rain":4.2,"sun":12.3,"wind":4.8,"anom":8.0,"inc":false,"hi":false,"lo":false},{"slot":218,"md":"6 Aug","tmax":24.0,"tmean":22.4,"tmin":20.7,"rain":2.2,"sun":0.9,"wind":2.7,"anom":2.96,"inc":false,"hi":false,"lo":false},{"slot":219,"md":"7 Aug","tmax":27.9,"tmean":23.2,"tmin":18.5,"rain":0.0,"sun":8.1,"wind":2.9,"anom":3.85,"inc":false,"hi":false,"lo":false},{"slot":220,"md":"8 Aug","tmax":29.4,"tmean":24.3,"tmin":17.7,"rain":0.0,"sun":13.6,"wind":4.7,"anom":4.98,"inc":false,"hi":false,"lo":false},{"slot":221,"md":"9 Aug","tmax":34.8,"tmean":27.9,"tmin":19.3,"rain":0.0,"sun":12.5,"wind":3.2,"anom":8.57,"inc":false,"hi":true,"lo":false},{"slot":222,"md":"10 Aug","tmax":33.4,"tmean":27.7,"tmin":22.6,"rain":0.0,"sun":8.3,"wind":5.2,"anom":8.42,"inc":false,"hi":false,"lo":false},{"slot":223,"md":"11 Aug","tmax":31.2,"tmean":25.9,"tmin":20.9,"rain":0.0,"sun":11.8,"wind":3.2,"anom":6.63,"inc":false,"hi":false,"lo":false},{"slot":224,"md":"12 Aug","tmax":30.1,"tmean":24.2,"tmin":17.7,"rain":0.0,"sun":13.4,"wind":3.7,"anom":4.86,"inc":false,"hi":false,"lo":false},{"slot":225,"md":"13 Aug","tmax":30.5,"tmean":24.3,"tmin":17.3,"rain":0.0,"sun":13.7,"wind":4.7,"anom":4.96,"inc":false,"hi":false,"lo":false},{"slot":226,"md":"14 Aug","tmax":33.0,"tmean":25.9,"tmin":17.9,"rain":0.0,"sun":13.8,"wind":2.9,"anom":6.56,"inc":false,"hi":true,"lo":false},{"slot":227,"md":"15 Aug","tmax":35.3,"tmean":28.2,"tmin":19.5,"rain":0.0,"sun":13.3,"wind":3.1,"anom":8.88,"inc":false,"hi":true,"lo":false},{"slot":228,"md":"16 Aug","tmax":31.8,"tmean":27.2,"tmin":23.2,"rain":0.0,"sun":7.4,"wind":3.3,"anom":7.94,"inc":false,"hi":false,"lo":false},{"slot":229,"md":"17 Aug","tmax":25.2,"tmean":21.4,"tmin":17.6,"rain":4.5,"sun":2.4,"wind":5.5,"anom":2.19,"inc":true,"hi":false,"lo":false},{"slot":230,"md":"18 Aug","tmax":21.2,"tmean":18.7,"tmin":17.1,"rain":12.0,"sun":0.2,"wind":3.6,"anom":-0.41,"inc":false,"hi":false,"lo":false},{"slot":231,"md":"19 Aug","tmax":31.1,"tmean":24.7,"tmin":17.8,"rain":1.5,"sun":12.1,"wind":4.9,"anom":5.67,"inc":false,"hi":false,"lo":false},{"slot":232,"md":"20 Aug","tmax":26.2,"tmean":22.5,"tmin":19.1,"rain":6.9,"sun":2.2,"wind":4.0,"anom":3.59,"inc":false,"hi":false,"lo":false},{"slot":233,"md":"21 Aug","tmax":22.1,"tmean":17.8,"tmin":13.7,"rain":16.1,"sun":1.5,"wind":5.9,"anom":-0.92,"inc":false,"hi":false,"lo":false},{"slot":234,"md":"22 Aug","tmax":20.7,"tmean":16.9,"tmin":13.7,"rain":1.4,"sun":8.1,"wind":5.0,"anom":-1.59,"inc":false,"hi":false,"lo":false},{"slot":235,"md":"23 Aug","tmax":24.3,"tmean":18.9,"tmin":12.9,"rain":0.0,"sun":12.2,"wind":3.0,"anom":0.64,"inc":false,"hi":false,"lo":false},{"slot":236,"md":"24 Aug","tmax":24.5,"tmean":19.5,"tmin":13.7,"rain":0.0,"sun":11.8,"wind":4.7,"anom":1.5,"inc":false,"hi":false,"lo":false},{"slot":237,"md":"25 Aug","tmax":17.7,"tmean":16.0,"tmin":14.8,"rain":2.0,"sun":0.0,"wind":4.1,"anom":-1.8,"inc":false,"hi":false,"lo":false},{"slot":238,"md":"26 Aug","tmax":28.5,"tmean":22.3,"tmin":16.6,"rain":0.1,"sun":9.9,"wind":2.7,"anom":4.69,"inc":false,"hi":false,"lo":false},{"slot":239,"md":"27 Aug","tmax":31.0,"tmean":24.3,"tmin":17.8,"rain":0.0,"sun":9.0,"wind":3.7,"anom":6.96,"inc":false,"hi":false,"lo":false},{"slot":240,"md":"28 Aug","tmax":30.8,"tmean":21.6,"tmin":15.7,"rain":10.5,"sun":3.8,"wind":5.7,"anom":4.52,"inc":false,"hi":false,"lo":false},{"slot":241,"md":"29 Aug","tmax":25.2,"tmean":20.4,"tmin":14.8,"rain":0.0,"sun":11.0,"wind":3.7,"anom":3.55,"inc":false,"hi":false,"lo":false},{"slot":242,"md":"30 Aug","tmax":28.3,"tmean":23.0,"tmin":17.6,"rain":0.0,"sun":8.9,"wind":3.7,"anom":6.42,"inc":false,"hi":false,"lo":false},{"slot":244,"md":"1 Sep","tmax":25.0,"tmean":21.0,"tmin":16.1,"rain":0.0,"sun":10.4,"wind":3.1,"anom":4.89,"inc":false,"hi":false,"lo":false},{"slot":245,"md":"2 Sep","tmax":25.5,"tmean":21.1,"tmin":15.7,"rain":0.0,"sun":9.7,"wind":3.0,"anom":5.15,"inc":false,"hi":false,"lo":false},{"slot":246,"md":"3 Sep","tmax":25.4,"tmean":21.7,"tmin":17.6,"rain":0.0,"sun":7.2,"wind":5.3,"anom":5.95,"inc":false,"hi":false,"lo":false},{"slot":247,"md":"4 Sep","tmax":31.1,"tmean":25.4,"tmin":20.3,"rain":0.0,"sun":12.2,"wind":5.7,"anom":9.81,"inc":false,"hi":true,"lo":false},{"slot":248,"md":"5 Sep","tmax":23.8,"tmean":19.8,"tmin":16.3,"rain":1.5,"sun":5.5,"wind":4.2,"anom":4.27,"inc":false,"hi":false,"lo":false},{"slot":249,"md":"6 Sep","tmax":24.9,"tmean":19.3,"tmin":15.8,"rain":0.0,"sun":11.6,"wind":2.9,"anom":3.84,"inc":false,"hi":false,"lo":false},{"slot":250,"md":"7 Sep","tmax":28.6,"tmean":22.4,"tmin":15.5,"rain":0.0,"sun":7.8,"wind":3.5,"anom":7.06,"inc":false,"hi":false,"lo":false},{"slot":251,"md":"8 Sep","tmax":32.6,"tmean":25.7,"tmin":19.1,"rain":1.0,"sun":11.2,"wind":6.1,"anom":10.47,"inc":false,"hi":true,"lo":false},{"slot":252,"md":"9 Sep","tmax":19.7,"tmean":16.2,"tmin":13.0,"rain":6.0,"sun":0.0,"wind":4.3,"anom":1.09,"inc":false,"hi":false,"lo":false},{"slot":253,"md":"10 Sep","tmax":17.5,"tmean":15.4,"tmin":12.8,"rain":0.0,"sun":3.3,"wind":3.1,"anom":0.44,"inc":false,"hi":false,"lo":false},{"slot":254,"md":"11 Sep","tmax":20.4,"tmean":16.5,"tmin":13.4,"rain":0.0,"sun":6.2,"wind":2.7,"anom":1.67,"inc":false,"hi":false,"lo":false},{"slot":255,"md":"12 Sep","tmax":22.7,"tmean":18.1,"tmin":12.8,"rain":0.0,"sun":10.8,"wind":2.9,"anom":3.32,"inc":false,"hi":false,"lo":false},{"slot":256,"md":"13 Sep","tmax":23.4,"tmean":18.1,"tmin":14.9,"rain":12.3,"sun":1.6,"wind":4.3,"anom":3.35,"inc":false,"hi":false,"lo":false},{"slot":257,"md":"14 Sep","tmax":21.6,"tmean":18.0,"tmin":15.5,"rain":0.0,"sun":3.1,"wind":3.8,"anom":3.24,"inc":false,"hi":false,"lo":false},{"slot":258,"md":"15 Sep","tmax":25.0,"tmean":19.6,"tmin":13.9,"rain":0.0,"sun":12.2,"wind":3.2,"anom":4.8,"inc":false,"hi":false,"lo":false},{"slot":259,"md":"16 Sep","tmax":26.5,"tmean":18.6,"tmin":13.3,"rain":10.9,"sun":3.5,"wind":4.1,"anom":3.83,"inc":false,"hi":false,"lo":false},{"slot":260,"md":"17 Sep","tmax":20.3,"tmean":16.2,"tmin":13.2,"rain":0.0,"sun":8.9,"wind":2.9,"anom":1.52,"inc":false,"hi":false,"lo":false},{"slot":261,"md":"18 Sep","tmax":20.9,"tmean":17.0,"tmin":13.0,"rain":0.0,"sun":6.6,"wind":3.6,"anom":2.47,"inc":false,"hi":false,"lo":false},{"slot":262,"md":"19 Sep","tmax":23.0,"tmean":17.7,"tmin":11.7,"rain":0.0,"sun":10.8,"wind":2.5,"anom":3.33,"inc":false,"hi":false,"lo":false},{"slot":263,"md":"20 Sep","tmax":24.3,"tmean":18.7,"tmin":12.9,"rain":2.0,"sun":8.5,"wind":5.0,"anom":4.51,"inc":false,"hi":false,"lo":false},{"slot":264,"md":"21 Sep","tmax":17.2,"tmean":13.8,"tmin":10.7,"rain":0.6,"sun":9.0,"wind":3.8,"anom":-0.26,"inc":false,"hi":false,"lo":false},{"slot":265,"md":"22 Sep","tmax":16.6,"tmean":12.9,"tmin":9.2,"rain":0.0,"sun":9.1,"wind":3.1,"anom":-1.07,"inc":false,"hi":false,"lo":false},{"slot":266,"md":"23 Sep","tmax":19.5,"tmean":13.7,"tmin":8.0,"rain":0.0,"sun":11.5,"wind":2.6,"anom":-0.17,"inc":false,"hi":false,"lo":false},{"slot":267,"md":"24 Sep","tmax":16.6,"tmean":14.2,"tmin":10.3,"rain":0.0,"sun":1.8,"wind":3.9,"anom":0.41,"inc":false,"hi":false,"lo":false},{"slot":268,"md":"25 Sep","tmax":19.7,"tmean":14.0,"tmin":7.6,"rain":0.0,"sun":11.7,"wind":2.0,"anom":0.26,"inc":false,"hi":false,"lo":false},{"slot":269,"md":"26 Sep","tmax":24.7,"tmean":17.1,"tmin":10.1,"rain":0.0,"sun":10.9,"wind":2.4,"anom":3.44,"inc":false,"hi":false,"lo":false},{"slot":270,"md":"27 Sep","tmax":24.1,"tmean":17.1,"tmin":10.4,"rain":0.0,"sun":11.6,"wind":3.2,"anom":3.58,"inc":false,"hi":true,"lo":false},{"slot":271,"md":"28 Sep","tmax":26.4,"tmean":19.0,"tmin":12.7,"rain":0.0,"sun":10.8,"wind":4.0,"anom":5.61,"inc":false,"hi":false,"lo":false},{"slot":272,"md":"29 Sep","tmax":24.4,"tmean":18.0,"tmin":12.4,"rain":0.0,"sun":11.0,"wind":3.6,"anom":4.74,"inc":false,"hi":false,"lo":false},{"slot":273,"md":"30 Sep","tmax":25.4,"tmean":19.0,"tmin":12.8,"rain":0.0,"sun":11.0,"wind":2.4,"anom":5.97,"inc":false,"hi":true,"lo":false},{"slot":274,"md":"1 Oct","tmax":24.7,"tmean":19.6,"tmin":14.2,"rain":0.0,"sun":10.2,"wind":3.5,"anom":6.76,"inc":false,"hi":true,"lo":false},{"slot":275,"md":"2 Oct","tmax":18.6,"tmean":16.9,"tmin":15.3,"rain":0.0,"sun":0.0,"wind":3.7,"anom":4.21,"inc":false,"hi":false,"lo":false},{"slot":276,"md":"3 Oct","tmax":20.0,"tmean":17.2,"tmin":15.0,"rain":0.0,"sun":1.4,"wind":2.6,"anom":4.63,"inc":false,"hi":false,"lo":false},{"slot":277,"md":"4 Oct","tmax":22.2,"tmean":17.3,"tmin":12.8,"rain":0.0,"sun":8.7,"wind":2.6,"anom":4.85,"inc":false,"hi":false,"lo":false},{"slot":278,"md":"5 Oct","tmax":21.0,"tmean":16.8,"tmin":13.4,"rain":0.7,"sun":7.1,"wind":1.9,"anom":4.5,"inc":false,"hi":false,"lo":false},{"slot":279,"md":"6 Oct","tmax":21.2,"tmean":16.6,"tmin":11.9,"rain":0.0,"sun":9.9,"wind":2.7,"anom":4.45,"inc":false,"hi":false,"lo":false},{"slot":280,"md":"7 Oct","tmax":24.1,"tmean":18.5,"tmin":12.5,"rain":0.0,"sun":9.1,"wind":2.4,"anom":6.49,"inc":false,"hi":false,"lo":false},{"slot":281,"md":"8 Oct","tmax":19.4,"tmean":15.1,"tmin":10.6,"rain":4.9,"sun":0.5,"wind":5.4,"anom":3.21,"inc":false,"hi":false,"lo":false},{"slot":282,"md":"9 Oct","tmax":15.3,"tmean":12.1,"tmin":8.8,"rain":0.3,"sun":7.0,"wind":4.8,"anom":0.42,"inc":false,"hi":false,"lo":false},{"slot":283,"md":"10 Oct","tmax":13.5,"tmean":12.2,"tmin":10.6,"rain":8.8,"sun":0.0,"wind":3.5,"anom":0.8,"inc":false,"hi":false,"lo":false},{"slot":284,"md":"11 Oct","tmax":13.3,"tmean":11.0,"tmin":9.2,"rain":0.3,"sun":0.8,"wind":5.4,"anom":-0.12,"inc":false,"hi":false,"lo":false},{"slot":285,"md":"12 Oct","tmax":14.8,"tmean":10.9,"tmin":7.4,"rain":0.0,"sun":9.1,"wind":2.2,"anom":0.02,"inc":false,"hi":false,"lo":false},{"slot":286,"md":"13 Oct","tmax":15.5,"tmean":11.0,"tmin":5.6,"rain":0.4,"sun":5.7,"wind":3.7,"anom":0.38,"inc":false,"hi":false,"lo":false},{"slot":287,"md":"14 Oct","tmax":18.0,"tmean":14.7,"tmin":11.3,"rain":2.3,"sun":5.1,"wind":3.6,"anom":4.37,"inc":false,"hi":false,"lo":false},{"slot":288,"md":"15 Oct","tmax":19.7,"tmean":14.6,"tmin":9.9,"rain":0.0,"sun":9.0,"wind":2.2,"anom":4.53,"inc":false,"hi":false,"lo":false},{"slot":289,"md":"16 Oct","tmax":21.9,"tmean":15.7,"tmin":10.1,"rain":0.0,"sun":9.9,"wind":1.9,"anom":5.82,"inc":false,"hi":false,"lo":false},{"slot":290,"md":"17 Oct","tmax":14.6,"tmean":13.0,"tmin":10.1,"rain":2.8,"sun":0.1,"wind":3.2,"anom":3.33,"inc":false,"hi":false,"lo":false},{"slot":291,"md":"18 Oct","tmax":13.5,"tmean":11.0,"tmin":9.1,"rain":1.4,"sun":0.0,"wind":3.0,"anom":1.51,"inc":false,"hi":false,"lo":false},{"slot":292,"md":"19 Oct","tmax":14.4,"tmean":10.6,"tmin":6.8,"rain":0.0,"sun":1.5,"wind":3.7,"anom":1.29,"inc":true,"hi":false,"lo":false},{"slot":293,"md":"20 Oct","tmax":9.7,"tmean":8.1,"tmin":6.7,"rain":0.0,"sun":0.0,"wind":2.9,"anom":-1.05,"inc":false,"hi":false,"lo":false},{"slot":294,"md":"21 Oct","tmax":12.6,"tmean":9.7,"tmin":7.8,"rain":8.6,"sun":0.0,"wind":4.4,"anom":0.66,"inc":false,"hi":false,"lo":false},{"slot":295,"md":"22 Oct","tmax":12.7,"tmean":9.1,"tmin":5.6,"rain":1.5,"sun":8.0,"wind":5.2,"anom":0.27,"inc":false,"hi":false,"lo":false},{"slot":296,"md":"23 Oct","tmax":12.7,"tmean":8.6,"tmin":4.3,"rain":0.1,"sun":0.1,"wind":6.2,"anom":0.03,"inc":false,"hi":false,"lo":false},{"slot":297,"md":"24 Oct","tmax":9.5,"tmean":7.3,"tmin":5.5,"rain":0.2,"sun":4.2,"wind":6.8,"anom":-1.13,"inc":false,"hi":false,"lo":false},{"slot":298,"md":"25 Oct","tmax":14.1,"tmean":8.5,"tmin":5.6,"rain":12.1,"sun":0.0,"wind":7.4,"anom":0.14,"inc":false,"hi":false,"lo":false},{"slot":299,"md":"26 Oct","tmax":11.6,"tmean":9.4,"tmin":6.4,"rain":1.1,"sun":3.4,"wind":4.5,"anom":1.13,"inc":false,"hi":false,"lo":false},{"slot":300,"md":"27 Oct","tmax":18.1,"tmean":12.6,"tmin":8.8,"rain":0.0,"sun":7.3,"wind":3.3,"anom":4.43,"inc":false,"hi":false,"lo":false},{"slot":301,"md":"28 Oct","tmax":13.0,"tmean":10.5,"tmin":7.8,"rain":0.5,"sun":0.1,"wind":3.8,"anom":2.48,"inc":false,"hi":false,"lo":false},{"slot":302,"md":"29 Oct","tmax":11.3,"tmean":8.2,"tmin":6.5,"rain":0.0,"sun":7.8,"wind":3.0,"anom":0.31,"inc":false,"hi":false,"lo":false},{"slot":303,"md":"30 Oct","tmax":10.4,"tmean":7.3,"tmin":4.2,"rain":0.0,"sun":6.1,"wind":4.3,"anom":-0.44,"inc":false,"hi":false,"lo":false},{"slot":304,"md":"31 Oct","tmax":9.1,"tmean":6.7,"tmin":3.5,"rain":0.8,"sun":2.0,"wind":3.5,"anom":-0.86,"inc":false,"hi":false,"lo":false},{"slot":305,"md":"1 Nov","tmax":8.1,"tmean":6.2,"tmin":4.6,"rain":0.1,"sun":1.9,"wind":3.6,"anom":-1.19,"inc":false,"hi":false,"lo":false},{"slot":306,"md":"2 Nov","tmax":6.9,"tmean":5.1,"tmin":2.8,"rain":0.0,"sun":2.6,"wind":3.9,"anom":-2.09,"inc":false,"hi":false,"lo":false},{"slot":307,"md":"3 Nov","tmax":5.3,"tmean":4.5,"tmin":3.8,"rain":0.0,"sun":0.0,"wind":4.7,"anom":-2.48,"inc":false,"hi":false,"lo":false},{"slot":308,"md":"4 Nov","tmax":6.3,"tmean":4.8,"tmin":4.0,"rain":0.0,"sun":0.0,"wind":6.0,"anom":-2.0,"inc":false,"hi":false,"lo":false},{"slot":309,"md":"5 Nov","tmax":8.1,"tmean":4.8,"tmin":3.2,"rain":0.0,"sun":2.9,"wind":3.6,"anom":-1.77,"inc":false,"hi":false,"lo":false},{"slot":310,"md":"6 Nov","tmax":4.3,"tmean":3.4,"tmin":2.3,"rain":0.0,"sun":0.0,"wind":2.7,"anom":-3.01,"inc":false,"hi":false,"lo":false},{"slot":311,"md":"7 Nov","tmax":8.4,"tmean":6.5,"tmin":4.3,"rain":0.2,"sun":0.0,"wind":2.5,"anom":0.27,"inc":false,"hi":false,"lo":false},{"slot":312,"md":"8 Nov","tmax":9.7,"tmean":6.5,"tmin":3.9,"rain":0.0,"sun":1.4,"wind":2.9,"anom":0.51,"inc":false,"hi":false,"lo":false},{"slot":313,"md":"9 Nov","tmax":8.1,"tmean":5.2,"tmin":2.8,"rain":2.8,"sun":0.0,"wind":2.7,"anom":-0.54,"inc":false,"hi":false,"lo":false},{"slot":314,"md":"10 Nov","tmax":9.2,"tmean":7.8,"tmin":5.8,"rain":15.5,"sun":0.0,"wind":2.5,"anom":2.28,"inc":false,"hi":false,"lo":false},{"slot":315,"md":"11 Nov","tmax":13.6,"tmean":10.6,"tmin":6.3,"rain":11.6,"sun":0.2,"wind":2.6,"anom":5.34,"inc":false,"hi":false,"lo":false},{"slot":316,"md":"12 Nov","tmax":12.2,"tmean":10.4,"tmin":5.5,"rain":10.4,"sun":0.0,"wind":4.7,"anom":5.36,"inc":false,"hi":false,"lo":false},{"slot":317,"md":"13 Nov","tmax":6.2,"tmean":3.9,"tmin":1.5,"rain":0.6,"sun":3.8,"wind":3.8,"anom":-0.93,"inc":false,"hi":false,"lo":false},{"slot":318,"md":"14 Nov","tmax":6.4,"tmean":2.7,"tmin":0.3,"rain":0.0,"sun":7.6,"wind":4.8,"anom":-1.95,"inc":false,"hi":false,"lo":false},{"slot":319,"md":"15 Nov","tmax":12.0,"tmean":6.1,"tmin":0.9,"rain":0.0,"sun":4.0,"wind":2.0,"anom":1.64,"inc":false,"hi":false,"lo":false},{"slot":320,"md":"16 Nov","tmax":11.7,"tmean":8.9,"tmin":6.2,"rain":4.2,"sun":3.0,"wind":7.8,"anom":4.64,"inc":false,"hi":false,"lo":false},{"slot":321,"md":"17 Nov","tmax":14.3,"tmean":10.6,"tmin":7.4,"rain":10.3,"sun":0.3,"wind":8.4,"anom":6.53,"inc":false,"hi":false,"lo":false},{"slot":322,"md":"18 Nov","tmax":13.0,"tmean":11.1,"tmin":8.8,"rain":0.1,"sun":4.2,"wind":9.1,"anom":7.17,"inc":false,"hi":false,"lo":false},{"slot":323,"md":"19 Nov","tmax":9.9,"tmean":8.6,"tmin":7.4,"rain":1.4,"sun":0.0,"wind":8.0,"anom":4.83,"inc":false,"hi":false,"lo":false},{"slot":324,"md":"20 Nov","tmax":10.5,"tmean":9.3,"tmin":8.5,"rain":0.7,"sun":0.2,"wind":8.1,"anom":5.7,"inc":false,"hi":false,"lo":false},{"slot":325,"md":"21 Nov","tmax":8.0,"tmean":5.7,"tmin":4.3,"rain":3.6,"sun":0.1,"wind":8.6,"anom":2.3,"inc":false,"hi":false,"lo":false},{"slot":326,"md":"22 Nov","tmax":3.9,"tmean":2.4,"tmin":0.4,"rain":0.0,"sun":0.0,"wind":3.4,"anom":-0.86,"inc":false,"hi":false,"lo":false},{"slot":327,"md":"23 Nov","tmax":2.9,"tmean":1.2,"tmin":0.1,"rain":0.0,"sun":4.0,"wind":2.8,"anom":-1.92,"inc":false,"hi":false,"lo":false},{"slot":328,"md":"24 Nov","tmax":3.1,"tmean":-0.2,"tmin":-2.5,"rain":0.0,"sun":6.8,"wind":4.3,"anom":-3.14,"inc":false,"hi":false,"lo":false},{"slot":329,"md":"25 Nov","tmax":1.2,"tmean":-1.1,"tmin":-3.0,"rain":0.0,"sun":0.0,"wind":3.7,"anom":-3.89,"inc":false,"hi":false,"lo":false},{"slot":330,"md":"26 Nov","tmax":0.3,"tmean":-0.7,"tmin":-1.6,"rain":2.2,"sun":0.0,"wind":4.0,"anom":-3.41,"inc":false,"hi":false,"lo":false},{"slot":331,"md":"27 Nov","tmax":0.1,"tmean":-0.2,"tmin":-0.7,"rain":0.1,"sun":0.0,"wind":2.4,"anom":-2.86,"inc":false,"hi":false,"lo":false},{"slot":332,"md":"28 Nov","tmax":-0.4,"tmean":-1.1,"tmin":-2.1,"rain":0.0,"sun":0.1,"wind":5.0,"anom":-3.68,"inc":false,"hi":false,"lo":false},{"slot":333,"md":"29 Nov","tmax":0.2,"tmean":-1.3,"tmin":-2.0,"rain":0.0,"sun":0.0,"wind":3.3,"anom":-3.81,"inc":false,"hi":false,"lo":false},{"slot":334,"md":"30 Nov","tmax":3.5,"tmean":2.3,"tmin":0.3,"rain":3.3,"sun":0.0,"wind":2.1,"anom":-0.16,"inc":false,"hi":false,"lo":false},{"slot":335,"md":"1 Dec","tmax":2.5,"tmean":0.7,"tmin":-0.9,"rain":0.0,"sun":0.0,"wind":2.4,"anom":-1.69,"inc":false,"hi":false,"lo":false}],"clim":[{"slot":0,"t":0.72,"tmax":2.98,"tmin":-1.61,"p10":-5.82,"p90":7.42},{"slot":1,"t":0.66,"tmax":2.95,"tmin":-1.68,"p10":-5.98,"p90":7.43},{"slot":2,"t":0.63,"tmax":2.94,"tmin":-1.72,"p10":-6.14,"p90":7.44},{"slot":3,"t":0.61,"tmax":2.99,"tmin":-1.81,"p10":-6.27,"p90":7.42},{"slot":4,"t":0.53,"tmax":2.98,"tmin":-1.95,"p10":-6.38,"p90":7.39},{"slot":5,"t":0.44,"tmax":2.9,"tmin":-2.02,"p10":-6.46,"p90":7.36},{"slot":6,"t":0.34,"tmax":2.8,"tmin":-2.15,"p10":-6.53,"p90":7.32},{"slot":7,"t":0.25,"tmax":2.75,"tmin":-2.25,"p10":-6.57,"p90":7.27},{"slot":8,"t":0.15,"tmax":2.65,"tmin":-2.33,"p10":-6.56,"p90":7.22},{"slot":9,"t":0.14,"tmax":2.66,"tmin":-2.36,"p10":-6.53,"p90":7.17},{"slot":10,"t":0.15,"tmax":2.68,"tmin":-2.38,"p10":-6.48,"p90":7.09},{"slot":11,"t":0.19,"tmax":2.73,"tmin":-2.33,"p10":-6.4,"p90":7.01},{"slot":12,"t":0.22,"tmax":2.74,"tmin":-2.29,"p10":-6.33,"p90":6.93},{"slot":13,"t":0.2,"tmax":2.7,"tmin":-2.26,"p10":-6.24,"p90":6.85},{"slot":14,"t":0.25,"tmax":2.76,"tmin":-2.23,"p10":-6.14,"p90":6.77},{"slot":15,"t":0.35,"tmax":2.9,"tmin":-2.19,"p10":-6.02,"p90":6.71},{"slot":16,"t":0.36,"tmax":2.9,"tmin":-2.15,"p10":-5.88,"p90":6.66},{"slot":17,"t":0.35,"tmax":2.88,"tmin":-2.19,"p10":-5.76,"p90":6.62},{"slot":18,"t":0.31,"tmax":2.78,"tmin":-2.21,"p10":-5.65,"p90":6.59},{"slot":19,"t":0.31,"tmax":2.72,"tmin":-2.13,"p10":-5.54,"p90":6.58},{"slot":20,"t":0.4,"tmax":2.8,"tmin":-2.04,"p10":-5.45,"p90":6.57},{"slot":21,"t":0.48,"tmax":2.87,"tmin":-1.93,"p10":-5.36,"p90":6.56},{"slot":22,"t":0.53,"tmax":2.92,"tmin":-1.89,"p10":-5.29,"p90":6.58},{"slot":23,"t":0.56,"tmax":2.97,"tmin":-1.87,"p10":-5.23,"p90":6.61},{"slot":24,"t":0.54,"tmax":2.96,"tmin":-1.86,"p10":-5.18,"p90":6.66},{"slot":25,"t":0.55,"tmax":2.99,"tmin":-1.87,"p10":-5.14,"p90":6.72},{"slot":26,"t":0.6,"tmax":3.06,"tmin":-1.84,"p10":-5.09,"p90":6.77},{"slot":27,"t":0.63,"tmax":3.17,"tmin":-1.85,"p10":-5.02,"p90":6.82},{"slot":28,"t":0.74,"tmax":3.37,"tmin":-1.86,"p10":-4.98,"p90":6.89},{"slot":29,"t":0.83,"tmax":3.49,"tmin":-1.78,"p10":-4.96,"p90":6.97},{"slot":30,"t":0.95,"tmax":3.64,"tmin":-1.68,"p10":-4.96,"p90":7.05},{"slot":31,"t":1.08,"tmax":3.82,"tmin":-1.57,"p10":-4.97,"p90":7.11},{"slot":32,"t":1.2,"tmax":3.95,"tmin":-1.45,"p10":-4.98,"p90":7.15},{"slot":33,"t":1.3,"tmax":4.1,"tmin":-1.36,"p10":-5.0,"p90":7.18},{"slot":34,"t":1.37,"tmax":4.2,"tmin":-1.3,"p10":-5.03,"p90":7.2},{"slot":35,"t":1.41,"tmax":4.23,"tmin":-1.27,"p10":-5.06,"p90":7.23},{"slot":36,"t":1.39,"tmax":4.22,"tmin":-1.32,"p10":-5.1,"p90":7.26},{"slot":37,"t":1.38,"tmax":4.18,"tmin":-1.32,"p10":-5.14,"p90":7.28},{"slot":38,"t":1.39,"tmax":4.21,"tmin":-1.33,"p10":-5.17,"p90":7.29},{"slot":39,"t":1.34,"tmax":4.16,"tmin":-1.36,"p10":-5.22,"p90":7.3},{"slot":40,"t":1.25,"tmax":4.04,"tmin":-1.43,"p10":-5.27,"p90":7.3},{"slot":41,"t":1.14,"tmax":3.93,"tmin":-1.52,"p10":-5.34,"p90":7.33},{"slot":42,"t":1.09,"tmax":3.83,"tmin":-1.56,"p10":-5.41,"p90":7.37},{"slot":43,"t":1.05,"tmax":3.75,"tmin":-1.56,"p10":-5.47,"p90":7.37},{"slot":44,"t":0.98,"tmax":3.68,"tmin":-1.61,"p10":-5.49,"p90":7.38},{"slot":45,"t":0.89,"tmax":3.56,"tmin":-1.67,"p10":-5.49,"p90":7.4},{"slot":46,"t":0.82,"tmax":3.48,"tmin":-1.76,"p10":-5.45,"p90":7.44},{"slot":47,"t":0.81,"tmax":3.5,"tmin":-1.79,"p10":-5.39,"p90":7.5},{"slot":48,"t":0.87,"tmax":3.57,"tmin":-1.77,"p10":-5.31,"p90":7.59},{"slot":49,"t":0.98,"tmax":3.72,"tmin":-1.71,"p10":-5.19,"p90":7.68},{"slot":50,"t":1.05,"tmax":3.84,"tmin":-1.66,"p10":-5.06,"p90":7.77},{"slot":51,"t":1.24,"tmax":4.07,"tmin":-1.52,"p10":-4.91,"p90":7.84},{"slot":52,"t":1.48,"tmax":4.33,"tmin":-1.29,"p10":-4.76,"p90":7.91},{"slot":53,"t":1.7,"tmax":4.58,"tmin":-1.1,"p10":-4.6,"p90":8.0},{"slot":54,"t":1.88,"tmax":4.74,"tmin":-0.92,"p10":-4.43,"p90":8.1},{"slot":55,"t":2.11,"tmax":4.98,"tmin":-0.72,"p10":-4.24,"p90":8.2},{"slot":56,"t":2.26,"tmax":5.14,"tmin":-0.59,"p10":-4.03,"p90":8.3},{"slot":57,"t":2.36,"tmax":5.31,"tmin":-0.54,"p10":-3.82,"p90":8.41},{"slot":58,"t":2.46,"tmax":5.44,"tmin":-0.45,"p10":-3.61,"p90":8.54},{"slot":60,"t":2.78,"tmax":5.81,"tmin":-0.2,"p10":-3.22,"p90":8.77},{"slot":61,"t":3.01,"tmax":6.07,"tmin":0.02,"p10":-3.04,"p90":8.9},{"slot":62,"t":3.21,"tmax":6.27,"tmin":0.2,"p10":-2.87,"p90":9.02},{"slot":63,"t":3.4,"tmax":6.47,"tmin":0.38,"p10":-2.69,"p90":9.16},{"slot":64,"t":3.53,"tmax":6.63,"tmin":0.47,"p10":-2.51,"p90":9.3},{"slot":65,"t":3.67,"tmax":6.76,"tmin":0.62,"p10":-2.33,"p90":9.45},{"slot":66,"t":3.77,"tmax":6.86,"tmin":0.74,"p10":-2.15,"p90":9.61},{"slot":67,"t":3.89,"tmax":7.01,"tmin":0.81,"p10":-1.96,"p90":9.78},{"slot":68,"t":4.07,"tmax":7.21,"tmin":0.98,"p10":-1.75,"p90":9.95},{"slot":69,"t":4.3,"tmax":7.48,"tmin":1.14,"p10":-1.52,"p90":10.11},{"slot":70,"t":4.51,"tmax":7.73,"tmin":1.33,"p10":-1.28,"p90":10.27},{"slot":71,"t":4.71,"tmax":7.96,"tmin":1.5,"p10":-1.06,"p90":10.41},{"slot":72,"t":4.91,"tmax":8.16,"tmin":1.71,"p10":-0.83,"p90":10.53},{"slot":73,"t":5.14,"tmax":8.42,"tmin":1.91,"p10":-0.61,"p90":10.65},{"slot":74,"t":5.3,"tmax":8.62,"tmin":2.04,"p10":-0.41,"p90":10.8},{"slot":75,"t":5.43,"tmax":8.75,"tmin":2.18,"p10":-0.2,"p90":10.96},{"slot":76,"t":5.57,"tmax":8.93,"tmin":2.3,"p10":-0.01,"p90":11.1},{"slot":77,"t":5.72,"tmax":9.06,"tmin":2.45,"p10":0.17,"p90":11.24},{"slot":78,"t":5.78,"tmax":9.17,"tmin":2.52,"p10":0.32,"p90":11.35},{"slot":79,"t":5.88,"tmax":9.26,"tmin":2.61,"p10":0.46,"p90":11.47},{"slot":80,"t":5.99,"tmax":9.44,"tmin":2.67,"p10":0.59,"p90":11.59},{"slot":81,"t":6.12,"tmax":9.59,"tmin":2.79,"p10":0.72,"p90":11.7},{"slot":82,"t":6.26,"tmax":9.74,"tmin":2.88,"p10":0.85,"p90":11.81},{"slot":83,"t":6.41,"tmax":9.91,"tmin":3.01,"p10":0.97,"p90":11.92},{"slot":84,"t":6.58,"tmax":10.14,"tmin":3.12,"p10":1.07,"p90":12.04},{"slot":85,"t":6.72,"tmax":10.34,"tmin":3.2,"p10":1.15,"p90":12.14},{"slot":86,"t":6.92,"tmax":10.57,"tmin":3.35,"p10":1.26,"p90":12.26},{"slot":87,"t":7.07,"tmax":10.75,"tmin":3.48,"p10":1.37,"p90":12.37},{"slot":88,"t":7.11,"tmax":10.77,"tmin":3.55,"p10":1.49,"p90":12.5},{"slot":89,"t":7.19,"tmax":10.84,"tmin":3.62,"p10":1.6,"p90":12.61},{"slot":90,"t":7.32,"tmax":11.01,"tmin":3.68,"p10":1.72,"p90":12.7},{"slot":91,"t":7.4,"tmax":11.1,"tmin":3.74,"p10":1.86,"p90":12.79},{"slot":92,"t":7.48,"tmax":11.21,"tmin":3.76,"p10":2.0,"p90":12.87},{"slot":93,"t":7.61,"tmax":11.33,"tmin":3.85,"p10":2.13,"p90":12.96},{"slot":94,"t":7.72,"tmax":11.44,"tmin":3.95,"p10":2.25,"p90":13.03},{"slot":95,"t":7.78,"tmax":11.46,"tmin":4.05,"p10":2.39,"p90":13.1},{"slot":96,"t":7.81,"tmax":11.48,"tmin":4.07,"p10":2.5,"p90":13.18},{"slot":97,"t":7.84,"tmax":11.52,"tmin":4.1,"p10":2.59,"p90":13.26},{"slot":98,"t":7.84,"tmax":11.53,"tmin":4.08,"p10":2.68,"p90":13.34},{"slot":99,"t":7.87,"tmax":11.56,"tmin":4.1,"p10":2.77,"p90":13.45},{"slot":100,"t":7.84,"tmax":11.49,"tmin":4.1,"p10":2.85,"p90":13.56},{"slot":101,"t":7.81,"tmax":11.42,"tmin":4.11,"p10":2.91,"p90":13.71},{"slot":102,"t":7.86,"tmax":11.45,"tmin":4.17,"p10":2.97,"p90":13.87},{"slot":103,"t":8.01,"tmax":11.64,"tmin":4.23,"p10":3.06,"p90":14.02},{"slot":104,"t":8.24,"tmax":11.92,"tmin":4.39,"p10":3.15,"p90":14.19},{"slot":105,"t":8.47,"tmax":12.15,"tmin":4.6,"p10":3.25,"p90":14.37},{"slot":106,"t":8.7,"tmax":12.41,"tmin":4.76,"p10":3.37,"p90":14.58},{"slot":107,"t":8.88,"tmax":12.62,"tmin":4.94,"p10":3.49,"p90":14.81},{"slot":108,"t":9.15,"tmax":12.95,"tmin":5.15,"p10":3.65,"p90":15.06},{"slot":109,"t":9.46,"tmax":13.29,"tmin":5.41,"p10":3.82,"p90":15.32},{"slot":110,"t":9.75,"tmax":13.6,"tmin":5.66,"p10":4.0,"p90":15.57},{"slot":111,"t":10.05,"tmax":13.95,"tmin":5.9,"p10":4.18,"p90":15.82},{"slot":112,"t":10.29,"tmax":14.17,"tmin":6.16,"p10":4.4,"p90":16.07},{"slot":113,"t":10.53,"tmax":14.43,"tmin":6.4,"p10":4.61,"p90":16.29},{"slot":114,"t":10.81,"tmax":14.69,"tmin":6.7,"p10":4.83,"p90":16.48},{"slot":115,"t":11.14,"tmax":15.06,"tmin":6.99,"p10":5.06,"p90":16.68},{"slot":116,"t":11.43,"tmax":15.42,"tmin":7.22,"p10":5.29,"p90":16.83},{"slot":117,"t":11.66,"tmax":15.64,"tmin":7.43,"p10":5.5,"p90":16.98},{"slot":118,"t":11.84,"tmax":15.84,"tmin":7.65,"p10":5.71,"p90":17.11},{"slot":119,"t":11.96,"tmax":15.94,"tmin":7.79,"p10":5.91,"p90":17.22},{"slot":120,"t":12.05,"tmax":16.05,"tmin":7.86,"p10":6.13,"p90":17.33},{"slot":121,"t":12.13,"tmax":16.11,"tmin":7.99,"p10":6.32,"p90":17.41},{"slot":122,"t":12.28,"tmax":16.27,"tmin":8.12,"p10":6.5,"p90":17.5},{"slot":123,"t":12.39,"tmax":16.36,"tmin":8.27,"p10":6.66,"p90":17.57},{"slot":124,"t":12.49,"tmax":16.46,"tmin":8.38,"p10":6.83,"p90":17.64},{"slot":125,"t":12.66,"tmax":16.65,"tmin":8.53,"p10":6.99,"p90":17.72},{"slot":126,"t":12.82,"tmax":16.81,"tmin":8.68,"p10":7.14,"p90":17.8},{"slot":127,"t":12.99,"tmax":17.02,"tmin":8.82,"p10":7.29,"p90":17.89},{"slot":128,"t":13.13,"tmax":17.14,"tmin":8.96,"p10":7.45,"p90":17.98},{"slot":129,"t":13.23,"tmax":17.26,"tmin":9.03,"p10":7.61,"p90":18.08},{"slot":130,"t":13.36,"tmax":17.38,"tmin":9.17,"p10":7.76,"p90":18.17},{"slot":131,"t":13.5,"tmax":17.49,"tmin":9.3,"p10":7.92,"p90":18.28},{"slot":132,"t":13.65,"tmax":17.66,"tmin":9.44,"p10":8.08,"p90":18.38},{"slot":133,"t":13.78,"tmax":17.78,"tmin":9.55,"p10":8.22,"p90":18.52},{"slot":134,"t":13.9,"tmax":17.91,"tmin":9.67,"p10":8.36,"p90":18.66},{"slot":135,"t":13.96,"tmax":17.91,"tmin":9.81,"p10":8.49,"p90":18.8},{"slot":136,"t":14.04,"tmax":18.0,"tmin":9.89,"p10":8.63,"p90":18.94},{"slot":137,"t":14.16,"tmax":18.11,"tmin":9.99,"p10":8.77,"p90":19.06},{"slot":138,"t":14.31,"tmax":18.27,"tmin":10.1,"p10":8.89,"p90":19.18},{"slot":139,"t":14.46,"tmax":18.41,"tmin":10.22,"p10":9.0,"p90":19.31},{"slot":140,"t":14.56,"tmax":18.49,"tmin":10.33,"p10":9.11,"p90":19.43},{"slot":141,"t":14.6,"tmax":18.51,"tmin":10.42,"p10":9.24,"p90":19.57},{"slot":142,"t":14.63,"tmax":18.51,"tmin":10.47,"p10":9.35,"p90":19.71},{"slot":143,"t":14.65,"tmax":18.54,"tmin":10.47,"p10":9.44,"p90":19.88},{"slot":144,"t":14.64,"tmax":18.49,"tmin":10.48,"p10":9.53,"p90":20.04},{"slot":145,"t":14.68,"tmax":18.53,"tmin":10.52,"p10":9.6,"p90":20.21},{"slot":146,"t":14.77,"tmax":18.64,"tmin":10.61,"p10":9.67,"p90":20.37},{"slot":147,"t":14.89,"tmax":18.74,"tmin":10.72,"p10":9.75,"p90":20.53},{"slot":148,"t":14.96,"tmax":18.8,"tmin":10.85,"p10":9.83,"p90":20.67},{"slot":149,"t":15.04,"tmax":18.9,"tmin":10.93,"p10":9.91,"p90":20.82},{"slot":150,"t":15.14,"tmax":19.01,"tmin":11.02,"p10":9.98,"p90":20.96},{"slot":151,"t":15.24,"tmax":19.09,"tmin":11.17,"p10":10.04,"p90":21.09},{"slot":152,"t":15.34,"tmax":19.2,"tmin":11.3,"p10":10.12,"p90":21.22},{"slot":153,"t":15.41,"tmax":19.23,"tmin":11.38,"p10":10.21,"p90":21.36},{"slot":154,"t":15.5,"tmax":19.33,"tmin":11.49,"p10":10.29,"p90":21.47},{"slot":155,"t":15.57,"tmax":19.41,"tmin":11.56,"p10":10.36,"p90":21.57},{"slot":156,"t":15.68,"tmax":19.52,"tmin":11.65,"p10":10.43,"p90":21.66},{"slot":157,"t":15.78,"tmax":19.61,"tmin":11.78,"p10":10.51,"p90":21.73},{"slot":158,"t":15.93,"tmax":19.77,"tmin":11.92,"p10":10.59,"p90":21.78},{"slot":159,"t":16.08,"tmax":19.94,"tmin":12.08,"p10":10.68,"p90":21.86},{"slot":160,"t":16.11,"tmax":19.93,"tmin":12.17,"p10":10.77,"p90":21.93},{"slot":161,"t":16.12,"tmax":19.9,"tmin":12.22,"p10":10.86,"p90":22.0},{"slot":162,"t":16.17,"tmax":19.96,"tmin":12.26,"p10":10.95,"p90":22.06},{"slot":163,"t":16.31,"tmax":20.13,"tmin":12.35,"p10":11.06,"p90":22.11},{"slot":164,"t":16.46,"tmax":20.25,"tmin":12.49,"p10":11.18,"p90":22.17},{"slot":165,"t":16.64,"tmax":20.45,"tmin":12.65,"p10":11.3,"p90":22.23},{"slot":166,"t":16.78,"tmax":20.59,"tmin":12.78,"p10":11.42,"p90":22.29},{"slot":167,"t":16.82,"tmax":20.59,"tmin":12.87,"p10":11.52,"p90":22.35},{"slot":168,"t":16.83,"tmax":20.57,"tmin":12.92,"p10":11.62,"p90":22.41},{"slot":169,"t":16.87,"tmax":20.6,"tmin":12.98,"p10":11.74,"p90":22.48},{"slot":170,"t":16.99,"tmax":20.71,"tmin":13.1,"p10":11.87,"p90":22.55},{"slot":171,"t":17.16,"tmax":20.92,"tmin":13.25,"p10":12.01,"p90":22.62},{"slot":172,"t":17.32,"tmax":21.07,"tmin":13.39,"p10":12.16,"p90":22.68},{"slot":173,"t":17.44,"tmax":21.21,"tmin":13.51,"p10":12.3,"p90":22.73},{"slot":174,"t":17.59,"tmax":21.36,"tmin":13.6,"p10":12.44,"p90":22.75},{"slot":175,"t":17.77,"tmax":21.6,"tmin":13.72,"p10":12.6,"p90":22.76},{"slot":176,"t":17.95,"tmax":21.8,"tmin":13.87,"p10":12.75,"p90":22.77},{"slot":177,"t":18.07,"tmax":21.96,"tmin":14.0,"p10":12.9,"p90":22.77},{"slot":178,"t":18.13,"tmax":22.02,"tmin":14.06,"p10":13.02,"p90":22.8},{"slot":179,"t":18.21,"tmax":22.11,"tmin":14.14,"p10":13.13,"p90":22.82},{"slot":180,"t":18.22,"tmax":22.12,"tmin":14.17,"p10":13.23,"p90":22.83},{"slot":181,"t":18.22,"tmax":22.12,"tmin":14.19,"p10":13.33,"p90":22.85},{"slot":182,"t":18.28,"tmax":22.21,"tmin":14.22,"p10":13.43,"p90":22.87},{"slot":183,"t":18.39,"tmax":22.36,"tmin":14.29,"p10":13.51,"p90":22.89},{"slot":184,"t":18.43,"tmax":22.4,"tmin":14.34,"p10":13.57,"p90":22.91},{"slot":185,"t":18.46,"tmax":22.44,"tmin":14.36,"p10":13.62,"p90":22.91},{"slot":186,"t":18.46,"tmax":22.42,"tmin":14.38,"p10":13.65,"p90":22.93},{"slot":187,"t":18.52,"tmax":22.51,"tmin":14.41,"p10":13.66,"p90":22.96},{"slot":188,"t":18.56,"tmax":22.54,"tmin":14.46,"p10":13.69,"p90":23.01},{"slot":189,"t":18.54,"tmax":22.51,"tmin":14.49,"p10":13.71,"p90":23.09},{"slot":190,"t":18.6,"tmax":22.57,"tmin":14.56,"p10":13.73,"p90":23.19},{"slot":191,"t":18.64,"tmax":22.62,"tmin":14.57,"p10":13.74,"p90":23.29},{"slot":192,"t":18.6,"tmax":22.54,"tmin":14.57,"p10":13.76,"p90":23.38},{"slot":193,"t":18.6,"tmax":22.51,"tmin":14.6,"p10":13.79,"p90":23.44},{"slot":194,"t":18.64,"tmax":22.57,"tmin":14.59,"p10":13.83,"p90":23.52},{"slot":195,"t":18.76,"tmax":22.73,"tmin":14.63,"p10":13.88,"p90":23.59},{"slot":196,"t":18.94,"tmax":22.95,"tmin":14.73,"p10":13.94,"p90":23.66},{"slot":197,"t":19.11,"tmax":23.18,"tmin":14.86,"p10":13.99,"p90":23.73},{"slot":198,"t":19.14,"tmax":23.22,"tmin":14.91,"p10":14.05,"p90":23.81},{"slot":199,"t":19.15,"tmax":23.22,"tmin":14.93,"p10":14.12,"p90":23.88},{"slot":200,"t":19.19,"tmax":23.26,"tmin":14.96,"p10":14.21,"p90":23.96},{"slot":201,"t":19.25,"tmax":23.33,"tmin":15.02,"p10":14.3,"p90":24.03},{"slot":202,"t":19.27,"tmax":23.33,"tmin":15.05,"p10":14.38,"p90":24.09},{"slot":203,"t":19.34,"tmax":23.44,"tmin":15.09,"p10":14.46,"p90":24.13},{"slot":204,"t":19.44,"tmax":23.59,"tmin":15.15,"p10":14.52,"p90":24.15},{"slot":205,"t":19.47,"tmax":23.63,"tmin":15.17,"p10":14.56,"p90":24.16},{"slot":206,"t":19.51,"tmax":23.68,"tmin":15.21,"p10":14.61,"p90":24.17},{"slot":207,"t":19.64,"tmax":23.86,"tmin":15.28,"p10":14.65,"p90":24.18},{"slot":208,"t":19.71,"tmax":23.94,"tmin":15.34,"p10":14.68,"p90":24.2},{"slot":209,"t":19.7,"tmax":23.89,"tmin":15.39,"p10":14.71,"p90":24.21},{"slot":210,"t":19.66,"tmax":23.83,"tmin":15.38,"p10":14.74,"p90":24.21},{"slot":211,"t":19.56,"tmax":23.69,"tmin":15.34,"p10":14.75,"p90":24.21},{"slot":212,"t":19.48,"tmax":23.57,"tmin":15.3,"p10":14.76,"p90":24.18},{"slot":213,"t":19.49,"tmax":23.57,"tmin":15.31,"p10":14.78,"p90":24.13},{"slot":214,"t":19.5,"tmax":23.6,"tmin":15.33,"p10":14.8,"p90":24.1},{"slot":215,"t":19.5,"tmax":23.65,"tmin":15.31,"p10":14.8,"p90":24.06},{"slot":216,"t":19.49,"tmax":23.64,"tmin":15.3,"p10":14.81,"p90":24.01},{"slot":217,"t":19.5,"tmax":23.69,"tmin":15.3,"p10":14.83,"p90":23.96},{"slot":218,"t":19.44,"tmax":23.57,"tmin":15.32,"p10":14.84,"p90":23.9},{"slot":219,"t":19.35,"tmax":23.45,"tmin":15.29,"p10":14.87,"p90":23.85},{"slot":220,"t":19.32,"tmax":23.4,"tmin":15.27,"p10":14.9,"p90":23.79},{"slot":221,"t":19.33,"tmax":23.42,"tmin":15.28,"p10":14.92,"p90":23.72},{"slot":222,"t":19.28,"tmax":23.33,"tmin":15.26,"p10":14.93,"p90":23.65},{"slot":223,"t":19.27,"tmax":23.35,"tmin":15.23,"p10":14.94,"p90":23.57},{"slot":224,"t":19.34,"tmax":23.47,"tmin":15.24,"p10":14.94,"p90":23.5},{"slot":225,"t":19.34,"tmax":23.44,"tmin":15.28,"p10":14.93,"p90":23.44},{"slot":226,"t":19.34,"tmax":23.44,"tmin":15.28,"p10":14.9,"p90":23.39},{"slot":227,"t":19.32,"tmax":23.43,"tmin":15.24,"p10":14.84,"p90":23.33},{"slot":228,"t":19.26,"tmax":23.37,"tmin":15.19,"p10":14.76,"p90":23.28},{"slot":229,"t":19.21,"tmax":23.33,"tmin":15.14,"p10":14.66,"p90":23.2},{"slot":230,"t":19.11,"tmax":23.19,"tmin":15.08,"p10":14.56,"p90":23.1},{"slot":231,"t":19.03,"tmax":23.1,"tmin":14.99,"p10":14.43,"p90":23.02},{"slot":232,"t":18.91,"tmax":22.93,"tmin":14.91,"p10":14.26,"p90":22.92},{"slot":233,"t":18.72,"tmax":22.72,"tmin":14.73,"p10":14.08,"p90":22.82},{"slot":234,"t":18.49,"tmax":22.47,"tmin":14.55,"p10":13.87,"p90":22.7},{"slot":235,"t":18.26,"tmax":22.22,"tmin":14.36,"p10":13.65,"p90":22.56},{"slot":236,"t":18.0,"tmax":21.94,"tmin":14.13,"p10":13.42,"p90":22.43},{"slot":237,"t":17.8,"tmax":21.74,"tmin":13.93,"p10":13.2,"p90":22.29},{"slot":238,"t":17.61,"tmax":21.53,"tmin":13.79,"p10":12.96,"p90":22.14},{"slot":239,"t":17.34,"tmax":21.2,"tmin":13.6,"p10":12.71,"p90":21.97},{"slot":240,"t":17.08,"tmax":20.93,"tmin":13.39,"p10":12.46,"p90":21.77},{"slot":241,"t":16.85,"tmax":20.71,"tmin":13.16,"p10":12.24,"p90":21.57},{"slot":242,"t":16.58,"tmax":20.4,"tmin":12.93,"p10":12.04,"p90":21.38},{"slot":244,"t":16.11,"tmax":19.87,"tmin":12.5,"p10":11.67,"p90":21.02},{"slot":245,"t":15.95,"tmax":19.71,"tmin":12.33,"p10":11.49,"p90":20.84},{"slot":246,"t":15.75,"tmax":19.53,"tmin":12.13,"p10":11.32,"p90":20.66},{"slot":247,"t":15.59,"tmax":19.36,"tmin":11.98,"p10":11.16,"p90":20.48},{"slot":248,"t":15.53,"tmax":19.32,"tmin":11.91,"p10":11.02,"p90":20.31},{"slot":249,"t":15.46,"tmax":19.22,"tmin":11.84,"p10":10.88,"p90":20.16},{"slot":250,"t":15.34,"tmax":19.06,"tmin":11.74,"p10":10.77,"p90":20.04},{"slot":251,"t":15.23,"tmax":18.88,"tmin":11.71,"p10":10.68,"p90":19.92},{"slot":252,"t":15.11,"tmax":18.76,"tmin":11.61,"p10":10.58,"p90":19.82},{"slot":253,"t":14.96,"tmax":18.59,"tmin":11.48,"p10":10.49,"p90":19.73},{"slot":254,"t":14.83,"tmax":18.46,"tmin":11.33,"p10":10.41,"p90":19.65},{"slot":255,"t":14.78,"tmax":18.46,"tmin":11.23,"p10":10.32,"p90":19.58},{"slot":256,"t":14.75,"tmax":18.43,"tmin":11.21,"p10":10.23,"p90":19.49},{"slot":257,"t":14.76,"tmax":18.47,"tmin":11.21,"p10":10.12,"p90":19.41},{"slot":258,"t":14.8,"tmax":18.55,"tmin":11.23,"p10":10.03,"p90":19.31},{"slot":259,"t":14.77,"tmax":18.52,"tmin":11.18,"p10":9.93,"p90":19.21},{"slot":260,"t":14.68,"tmax":18.43,"tmin":11.08,"p10":9.85,"p90":19.11},{"slot":261,"t":14.53,"tmax":18.23,"tmin":11.01,"p10":9.79,"p90":19.02},{"slot":262,"t":14.37,"tmax":18.07,"tmin":10.85,"p10":9.72,"p90":18.92},{"slot":263,"t":14.19,"tmax":17.88,"tmin":10.69,"p10":9.67,"p90":18.82},{"slot":264,"t":14.06,"tmax":17.76,"tmin":10.55,"p10":9.62,"p90":18.72},{"slot":265,"t":13.97,"tmax":17.71,"tmin":10.42,"p10":9.55,"p90":18.59},{"slot":266,"t":13.87,"tmax":17.63,"tmin":10.3,"p10":9.48,"p90":18.44},{"slot":267,"t":13.79,"tmax":17.54,"tmin":10.24,"p10":9.39,"p90":18.28},{"slot":268,"t":13.74,"tmax":17.48,"tmin":10.2,"p10":9.3,"p90":18.12},{"slot":269,"t":13.66,"tmax":17.38,"tmin":10.16,"p10":9.21,"p90":17.95},{"slot":270,"t":13.52,"tmax":17.2,"tmin":10.05,"p10":9.13,"p90":17.79},{"slot":271,"t":13.39,"tmax":17.08,"tmin":9.92,"p10":9.04,"p90":17.63},{"slot":272,"t":13.26,"tmax":16.89,"tmin":9.84,"p10":8.94,"p90":17.46},{"slot":273,"t":13.03,"tmax":16.58,"tmin":9.7,"p10":8.83,"p90":17.31},{"slot":274,"t":12.84,"tmax":16.34,"tmin":9.57,"p10":8.7,"p90":17.17},{"slot":275,"t":12.69,"tmax":16.16,"tmin":9.47,"p10":8.56,"p90":17.04},{"slot":276,"t":12.57,"tmax":16.05,"tmin":9.35,"p10":8.39,"p90":16.89},{"slot":277,"t":12.45,"tmax":15.93,"tmin":9.25,"p10":8.21,"p90":16.72},{"slot":278,"t":12.3,"tmax":15.77,"tmin":9.11,"p10":8.01,"p90":16.55},{"slot":279,"t":12.15,"tmax":15.65,"tmin":8.94,"p10":7.79,"p90":16.37},{"slot":280,"t":12.01,"tmax":15.51,"tmin":8.83,"p10":7.56,"p90":16.19},{"slot":281,"t":11.89,"tmax":15.39,"tmin":8.71,"p10":7.29,"p90":16.03},{"slot":282,"t":11.68,"tmax":15.17,"tmin":8.54,"p10":7.04,"p90":15.87},{"slot":283,"t":11.4,"tmax":14.88,"tmin":8.27,"p10":6.77,"p90":15.72},{"slot":284,"t":11.12,"tmax":14.6,"tmin":8.01,"p10":6.5,"p90":15.58},{"slot":285,"t":10.88,"tmax":14.31,"tmin":7.79,"p10":6.21,"p90":15.45},{"slot":286,"t":10.62,"tmax":14.01,"tmin":7.59,"p10":5.94,"p90":15.32},{"slot":287,"t":10.33,"tmax":13.69,"tmin":7.3,"p10":5.68,"p90":15.21},{"slot":288,"t":10.07,"tmax":13.44,"tmin":7.02,"p10":5.42,"p90":15.09},{"slot":289,"t":9.88,"tmax":13.28,"tmin":6.81,"p10":5.16,"p90":14.96},{"slot":290,"t":9.67,"tmax":13.04,"tmin":6.63,"p10":4.91,"p90":14.81},{"slot":291,"t":9.49,"tmax":12.84,"tmin":6.43,"p10":4.68,"p90":14.68},{"slot":292,"t":9.31,"tmax":12.61,"tmin":6.27,"p10":4.46,"p90":14.56},{"slot":293,"t":9.15,"tmax":12.47,"tmin":6.12,"p10":4.25,"p90":14.45},{"slot":294,"t":9.04,"tmax":12.33,"tmin":6.01,"p10":4.06,"p90":14.34},{"slot":295,"t":8.83,"tmax":12.1,"tmin":5.83,"p10":3.88,"p90":14.26},{"slot":296,"t":8.57,"tmax":11.78,"tmin":5.62,"p10":3.75,"p90":14.16},{"slot":297,"t":8.43,"tmax":11.62,"tmin":5.44,"p10":3.6,"p90":14.05},{"slot":298,"t":8.36,"tmax":11.57,"tmin":5.37,"p10":3.47,"p90":13.93},{"slot":299,"t":8.27,"tmax":11.43,"tmin":5.31,"p10":3.34,"p90":13.8},{"slot":300,"t":8.17,"tmax":11.37,"tmin":5.22,"p10":3.2,"p90":13.64},{"slot":301,"t":8.02,"tmax":11.2,"tmin":5.09,"p10":3.05,"p90":13.47},{"slot":302,"t":7.89,"tmax":11.07,"tmin":4.98,"p10":2.91,"p90":13.24},{"slot":303,"t":7.74,"tmax":10.9,"tmin":4.84,"p10":2.77,"p90":13.01},{"slot":304,"t":7.56,"tmax":10.69,"tmin":4.68,"p10":2.63,"p90":12.8},{"slot":305,"t":7.39,"tmax":10.51,"tmin":4.5,"p10":2.49,"p90":12.58},{"slot":306,"t":7.19,"tmax":10.28,"tmin":4.35,"p10":2.33,"p90":12.35},{"slot":307,"t":6.98,"tmax":10.08,"tmin":4.15,"p10":2.15,"p90":12.14},{"slot":308,"t":6.8,"tmax":9.87,"tmin":4.0,"p10":1.96,"p90":11.91},{"slot":309,"t":6.57,"tmax":9.59,"tmin":3.83,"p10":1.74,"p90":11.66},{"slot":310,"t":6.41,"tmax":9.37,"tmin":3.69,"p10":1.52,"p90":11.41},{"slot":311,"t":6.23,"tmax":9.17,"tmin":3.54,"p10":1.28,"p90":11.17},{"slot":312,"t":5.99,"tmax":8.88,"tmin":3.35,"p10":1.04,"p90":10.95},{"slot":313,"t":5.74,"tmax":8.56,"tmin":3.15,"p10":0.78,"p90":10.75},{"slot":314,"t":5.52,"tmax":8.31,"tmin":2.94,"p10":0.53,"p90":10.55},{"slot":315,"t":5.26,"tmax":7.97,"tmin":2.73,"p10":0.29,"p90":10.39},{"slot":316,"t":5.04,"tmax":7.72,"tmin":2.52,"p10":0.01,"p90":10.24},{"slot":317,"t":4.83,"tmax":7.47,"tmin":2.35,"p10":-0.26,"p90":10.13},{"slot":318,"t":4.65,"tmax":7.27,"tmin":2.19,"p10":-0.53,"p90":10.02},{"slot":319,"t":4.46,"tmax":7.05,"tmin":2.0,"p10":-0.79,"p90":9.9},{"slot":320,"t":4.26,"tmax":6.81,"tmin":1.85,"p10":-1.03,"p90":9.77},{"slot":321,"t":4.07,"tmax":6.59,"tmin":1.69,"p10":-1.26,"p90":9.63},{"slot":322,"t":3.93,"tmax":6.43,"tmin":1.55,"p10":-1.48,"p90":9.47},{"slot":323,"t":3.77,"tmax":6.21,"tmin":1.42,"p10":-1.67,"p90":9.34},{"slot":324,"t":3.6,"tmax":5.98,"tmin":1.29,"p10":-1.84,"p90":9.22},{"slot":325,"t":3.4,"tmax":5.75,"tmin":1.12,"p10":-2.0,"p90":9.1},{"slot":326,"t":3.26,"tmax":5.57,"tmin":1.01,"p10":-2.14,"p90":8.97},{"slot":327,"t":3.12,"tmax":5.39,"tmin":0.91,"p10":-2.24,"p90":8.83},{"slot":328,"t":2.94,"tmax":5.2,"tmin":0.73,"p10":-2.34,"p90":8.68},{"slot":329,"t":2.79,"tmax":5.05,"tmin":0.59,"p10":-2.43,"p90":8.53},{"slot":330,"t":2.71,"tmax":4.99,"tmin":0.51,"p10":-2.51,"p90":8.38},{"slot":331,"t":2.66,"tmax":4.93,"tmin":0.46,"p10":-2.54,"p90":8.22},{"slot":332,"t":2.58,"tmax":4.86,"tmin":0.39,"p10":-2.59,"p90":8.07},{"slot":333,"t":2.51,"tmax":4.75,"tmin":0.33,"p10":-2.64,"p90":7.93},{"slot":334,"t":2.46,"tmax":4.67,"tmin":0.32,"p10":-2.71,"p90":7.81},{"slot":335,"t":2.39,"tmax":4.62,"tmin":0.24,"p10":-2.81,"p90":7.72}],"ytd":{"t":13.2,"norm":10.19,"anom":3.01,"rank":1,"n":46,"runner_up":2024,"runner_t":13.1,"ladder":[{"year":2026,"t":13.2,"days":334},{"year":2024,"t":13.1,"days":335},{"year":2022,"t":12.93,"days":335},{"year":2023,"t":12.85,"days":335},{"year":2018,"t":12.39,"days":335},{"year":2020,"t":12.36,"days":335},{"year":2025,"t":12.3,"days":335},{"year":2014,"t":11.93,"days":335},{"year":2015,"t":11.76,"days":335},{"year":1994,"t":11.51,"days":335},{"year":2002,"t":11.48,"days":333},{"year":2003,"t":11.48,"days":335},{"year":2017,"t":11.44,"days":335},{"year":2007,"t":11.43,"days":335},{"year":2011,"t":11.33,"days":335},{"year":2000,"t":11.32,"days":332},{"year":2008,"t":11.25,"days":335},{"year":2016,"t":11.24,"days":331},{"year":2012,"t":11.05,"days":335},{"year":2009,"t":11.03,"days":325},{"year":2021,"t":11.0,"days":335},{"year":1992,"t":10.99,"days":335},{"year":2006,"t":10.92,"days":335},{"year":1990,"t":10.87,"days":335},{"year":2001,"t":10.87,"days":332},{"year":1989,"t":10.77,"days":335},{"year":2004,"t":10.75,"days":335},{"year":2005,"t":10.55,"days":335},{"year":1983,"t":10.47,"days":335},{"year":1988,"t":10.46,"days":335},{"year":1998,"t":10.32,"days":320},{"year":2013,"t":10.29,"days":335},{"year":1997,"t":10.28,"days":326},{"year":2010,"t":10.07,"days":335},{"year":1982,"t":10.01,"days":335},{"year":1981,"t":9.9,"days":335},{"year":1993,"t":9.74,"days":328},{"year":1991,"t":9.64,"days":335},{"year":1986,"t":9.37,"days":335},{"year":1979,"t":9.36,"days":335},{"year":1984,"t":9.05,"days":335},{"year":1980,"t":9.0,"days":332},{"year":1978,"t":8.86,"days":325},{"year":1996,"t":8.83,"days":335},{"year":1987,"t":8.79,"days":335},{"year":1985,"t":8.7,"days":335}]},"counts":{"hot":{"value":38,"norm":4.2,"rank":1,"n":46,"max":38,"max_year":2026},"summer":{"value":84,"norm":33.4,"rank":1,"n":46,"max":84,"max_year":2026},"trop":{"value":22,"norm":2.5,"rank":1,"n":46,"max":22,"max_year":2026},"frost":{"value":40,"norm":53.6,"rank":35,"n":46,"max":85,"max_year":1985},"ice":{"value":9,"norm":19.9,"rank":31,"n":46,"max":44,"max_year":1985}},"cum":{"rain":{"cur":[0.0,0.8,0.9,0.9,0.9,1.0,1.1,6.5,8.7,11.3,11.3,18.1,18.1,18.1,18.1,18.1,18.1,18.1,18.1,18.1,18.1,18.1,18.1,18.1,21.3,24.4,24.4,24.6,31.0,31.0,31.0,31.1,31.1,31.1,31.1,31.1,31.1,31.1,31.1,31.1,31.1,31.4,36.8,37.6,44.3,47.4,51.6,54.7,54.7,72.2,74.5,82.5,86.6,91.7,110.9,110.9,110.9,110.9,110.9,111.3,111.3,111.3,111.4,111.4,111.4,111.4,111.4,111.4,111.4,113.8,116.9,116.9,117.9,117.9,123.8,124.1,124.1,124.1,124.1,124.1,124.1,124.1,124.1,126.4,127.8,127.8,129.2,131.7,136.3,136.4,136.4,136.4,136.4,139.1,139.7,139.7,139.7,139.7,139.7,141.6,141.6,142.1,142.1,142.1,142.1,142.1,142.1,142.1,142.8,142.8,142.8,142.8,142.8,142.8,142.8,142.8,142.8,142.8,142.8,142.8,142.8,142.8,142.8,142.8,145.0,148.4,148.4,148.4,148.4,161.2,167.9,169.2,169.2,170.5,173.7,175.6,175.6,176.3,181.0,183.6,183.6,183.6,183.6,183.6,183.6,183.6,183.6,183.6,183.6,183.6,185.9,185.9,186.6,190.5,196.4,199.8,199.8,199.9,200.1,208.4,226.8,230.0,237.3,237.3,237.3,237.3,237.5,237.5,237.5,237.5,237.5,237.5,237.5,237.5,237.5,237.5,237.5,237.5,237.5,264.3,264.3,287.1,287.1,287.1,287.1,292.8,295.3,295.3,295.6,295.6,295.6,295.6,295.6,295.6,310.6,310.7,316.0,316.0,320.7,321.2,321.2,321.2,321.2,321.2,321.2,321.2,321.2,322.8,322.8,322.8,322.8,324.0,329.5,329.5,330.6,330.7,334.9,337.1,337.1,337.1,337.1,337.1,337.1,337.1,337.1,337.1,337.1,337.1,341.6,353.6,355.1,362.0,378.1,379.5,379.5,379.5,381.5,381.6,381.6,392.1,392.1,392.1,392.1,392.1,392.1,392.1,393.6,393.6,393.6,394.6,400.6,400.6,400.6,400.6,412.9,412.9,412.9,423.8,423.8,423.8,423.8,425.8,426.4,426.4,426.4,426.4,426.4,426.4,426.4,426.4,426.4,426.4,426.4,426.4,426.4,426.4,427.1,427.1,427.1,432.0,432.3,441.1,441.4,441.4,441.8,444.1,444.1,444.1,446.9,448.3,448.3,448.3,456.9,458.4,458.5,458.7,470.8,471.9,471.9,472.4,472.4,472.4,473.2,473.3,473.3,473.3,473.3,473.3,473.3,473.5,473.5,476.3,491.8,503.4,513.8,514.4,514.4,514.4,518.6,528.9,529.0,530.4,531.1,534.7,534.7,534.7,534.7,534.7,536.9,537.0,537.0,537.0,540.3,540.3],"norm":[1.6,2.6,3.2,3.9,5.0,6.0,7.3,7.9,8.6,9.1,10.4,11.5,12.4,13.6,14.0,14.5,15.8,16.2,16.6,17.3,18.1,18.7,20.8,22.4,23.5,24.1,24.4,24.9,25.3,26.1,28.8,29.2,30.4,31.0,31.3,32.0,32.6,35.1,36.3,37.5,38.3,39.8,40.5,41.3,42.7,44.8,46.0,46.5,47.2,47.6,48.1,49.1,49.8,50.7,51.1,51.6,52.5,53.8,54.6,55.6,57.0,58.6,60.4,61.4,62.2,62.7,63.6,64.3,64.6,65.4,66.8,67.9,69.1,70.4,71.7,73.2,74.9,77.3,79.1,81.6,83.6,86.3,87.9,89.7,92.3,93.7,95.3,96.4,97.1,97.3,98.8,100.6,102.0,103.5,105.0,106.4,108.2,109.3,110.9,113.0,114.5,116.1,118.0,118.9,120.1,121.0,121.9,123.6,124.9,126.5,128.8,130.1,130.9,131.6,132.4,133.8,134.7,137.6,139.3,140.5,143.6,145.9,147.3,148.2,149.9,151.2,152.6,155.9,158.8,161.3,163.1,166.2,169.8,172.8,174.0,176.0,177.8,181.9,184.5,186.0,188.9,191.1,192.2,193.7,195.9,198.0,201.2,203.7,208.3,211.1,213.8,216.7,220.5,224.9,227.1,231.0,237.3,239.4,242.2,245.2,249.6,254.0,258.2,263.8,267.3,269.7,273.5,276.7,279.9,282.0,284.2,286.7,290.0,294.5,296.5,299.4,302.4,306.1,308.3,310.0,311.5,316.1,319.1,323.5,325.8,330.0,333.4,335.3,339.4,342.2,347.8,352.8,355.5,357.5,362.1,363.8,365.8,369.3,373.4,380.6,383.8,385.6,386.8,388.3,394.1,397.3,398.3,403.0,405.6,407.2,409.4,413.1,419.1,422.9,426.8,431.2,433.0,439.6,442.1,445.6,447.7,450.8,453.5,456.0,457.3,459.7,461.5,464.8,466.6,468.3,469.6,472.2,473.5,477.2,480.8,483.7,486.3,489.7,492.2,495.5,498.7,499.9,503.4,505.2,509.3,513.2,516.6,518.8,520.5,523.3,524.0,526.3,528.2,530.0,532.6,536.1,537.3,540.5,541.9,542.8,543.9,544.8,547.0,548.6,551.6,554.0,555.8,558.1,560.3,562.0,565.5,566.3,568.1,570.0,571.8,573.1,575.4,576.7,579.3,580.3,581.2,582.7,583.6,585.6,586.5,587.2,588.6,589.6,591.6,592.1,593.0,593.9,596.4,597.6,599.3,600.8,602.0,603.4,604.9,605.8,609.3,610.8,612.5,613.6,614.9,616.4,618.1,618.8,620.0,621.6,622.3,624.0,625.8,628.2,628.9,631.0,632.8,633.9,637.7,638.7,639.7,640.8,641.9,644.0,645.4,646.3,646.7,647.7,649.3,650.5,652.0,654.0,656.1,657.0],"lo":[0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.1,0.1,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.6,0.6,0.6,3.6,3.8,3.8,6.8,6.8,6.8,7.2,7.2,8.6,8.6,8.6,8.6,8.6,8.6,8.7,10.4,10.4,10.4,10.8,11.8,12.0,12.7,13.2,13.8,14.4,14.4,15.5,18.2,20.0,21.0,21.2,21.5,21.8,22.6,24.6,24.6,24.6,24.9,26.3,26.3,27.3,27.6,29.2,29.5,29.8,29.8,29.9,30.3,32.9,34.3,35.4,36.7,36.7,36.7,36.7,36.7,36.7,36.7,39.4,45.8,46.0,46.0,46.6,47.0,47.4,48.6,49.6,49.6,50.2,50.9,50.9,50.9,52.1,54.3,59.5,59.5,59.5,59.5,60.4,60.8,61.2,61.2,61.2,61.2,61.2,61.2,61.2,61.7,62.1,65.0,65.0,65.0,65.0,65.0,65.3,65.3,65.3,65.3,66.8,66.8,66.8,68.9,69.2,69.2,71.2,71.9,72.5,72.5,76.2,81.4,86.3,87.3,90.7,101.7,102.6,103.6,104.1,104.1,111.9,111.9,111.9,115.1,117.6,117.6,117.6,117.6,121.8,129.1,130.5,130.9,137.8,138.0,138.0,147.6,151.9,151.9,151.9,154.1,155.2,155.2,155.7,160.5,164.4,172.3,178.1,183.8,183.8,189.7,189.9,196.9,199.0,203.8,204.1,204.1,209.2,209.2,209.3,209.3,209.4,209.7,212.3,212.3,225.1,226.7,226.7,228.3,237.8,240.3,240.9,245.8,253.4,257.5,258.4,262.4,263.3,263.6,265.0,270.3,270.4,272.1,272.1,273.9,273.9,274.8,276.1,287.0,287.4,289.9,290.9,290.9,290.9,291.0,303.6,305.9,308.3,313.6,314.1,317.7,325.0,329.3,332.8,333.0,337.7,341.8,341.9,342.0,343.8,345.0,345.9,345.9,346.0,354.0,356.2,358.2,371.3,371.3,372.4,372.5,372.5,374.2,375.8,380.0,381.8,384.1,384.4,384.7,386.0,386.0,386.0,392.4,392.4,392.4,399.1,400.4,400.4,400.5,401.1,402.3,402.3,406.5,406.6,413.2,414.0,414.3,414.7,418.1,418.1,418.1,421.9,422.7,425.1,426.8,426.8,428.1,428.8,437.2,437.2,437.4,437.4,437.4,437.7,438.0,438.8,438.9,442.3,444.3,444.4,444.5,444.6,445.2,445.4,445.4,445.4,445.4,447.5,448.2,448.2,448.2,448.2,448.2,448.2,448.2,448.2,448.2,449.7,455.4,456.1,456.7,457.0,457.0,457.0,457.0,457.1,457.1,457.1,457.3,457.7,458.0,458.0,458.4,459.0,461.0,461.0,461.2,462.8,462.9,462.9,463.0,463.2,463.2,463.4,463.4,463.4,463.6,464.1],"hi":[5.9,8.4,13.4,13.9,15.4,16.2,17.1,18.0,18.5,18.6,23.7,23.7,26.8,31.6,34.4,34.8,38.2,38.3,38.9,38.9,39.3,39.4,42.0,42.8,45.5,46.2,46.2,49.7,49.7,49.8,55.5,55.5,64.8,64.8,64.8,64.8,65.2,65.5,67.6,67.6,67.6,68.5,68.5,68.5,68.5,78.7,78.8,78.8,78.9,79.0,79.0,79.0,79.0,83.6,83.6,83.6,85.8,86.2,86.2,86.3,97.5,99.7,99.7,99.7,99.9,99.9,99.9,99.9,99.9,99.9,99.9,99.9,99.9,100.1,103.2,103.7,110.2,110.8,111.7,118.0,118.1,129.2,132.5,132.5,136.6,139.8,140.3,141.8,141.8,141.8,149.5,151.7,151.7,152.8,159.4,159.4,160.4,160.8,160.8,162.4,162.5,169.8,176.9,176.9,182.9,183.8,184.8,186.8,186.8,186.8,187.7,187.7,189.9,191.8,192.8,195.3,195.3,200.6,203.2,203.2,204.5,223.7,223.8,224.3,225.2,225.2,225.9,238.6,239.0,246.1,246.3,246.3,246.3,246.5,247.0,247.0,249.2,251.6,262.3,269.8,273.7,274.1,276.5,277.7,278.0,278.0,279.7,287.4,299.8,299.8,299.8,318.1,327.0,327.9,329.0,330.7,338.9,340.4,346.2,346.7,352.0,355.9,360.3,368.3,372.6,377.4,377.4,378.5,382.5,384.0,389.4,394.0,396.0,399.5,400.7,404.5,407.1,416.2,421.8,425.2,425.2,428.8,429.6,430.6,430.8,430.8,430.8,430.8,430.8,437.1,438.8,479.8,480.9,480.9,489.5,490.8,492.3,492.3,496.2,498.8,498.8,498.8,499.6,499.9,506.1,507.7,509.2,518.0,518.0,518.1,523.3,535.8,565.7,565.7,565.7,565.7,565.8,580.7,580.7,585.9,586.7,586.7,586.7,586.7,586.9,601.9,602.2,608.8,614.7,614.8,615.7,615.7,616.1,616.1,616.6,616.6,624.3,627.1,627.1,627.1,628.4,628.4,628.5,628.5,632.8,638.6,638.6,638.6,640.5,641.6,641.6,648.1,650.0,653.2,653.2,665.3,666.8,666.9,667.2,667.5,667.5,667.5,672.5,677.9,680.1,680.1,680.1,691.2,701.6,701.9,701.9,701.9,702.9,702.9,702.9,702.9,707.1,707.1,707.8,709.4,710.8,711.4,711.6,713.7,713.7,716.5,726.4,727.9,727.9,730.2,730.4,730.4,735.0,744.6,744.8,748.4,749.1,749.1,761.2,761.3,763.1,768.9,770.3,777.2,780.7,785.9,786.5,786.7,787.1,789.3,789.5,790.2,790.4,790.6,791.0,791.2,792.6,792.6,806.2,808.3,809.6,809.8,810.1,810.1,810.1,810.3,813.8,814.8,814.8,817.3,820.4,823.6,831.5,832.2],"n_years":28,"dropped":[1999,2000]},"sun":{"cur":[6.8,6.8,14.4,22.2,22.2,26.7,31.6,31.7,33.3,33.3,37.5,37.5,40.2,45.2,50.4,57.8,57.8,57.8,65.8,73.9,82.0,83.4,89.9,90.7,90.7,91.2,98.6,101.8,101.8,109.9,116.9,119.7,125.1,130.8,131.0,137.1,138.3,139.7,143.9,143.9,148.1,150.9,153.7,155.9,157.0,157.0,160.9,162.6,167.8,167.8,167.8,167.8,168.1,169.2,169.2,179.6,189.9,200.5,209.9,210.1,217.4,223.0,229.2,238.2,248.5,259.1,268.8,271.2,281.5,288.5,291.7,302.6,307.0,307.2,311.0,312.2,319.6,329.4,340.1,342.5,353.7,359.8,369.2,374.1,375.9,378.2,389.7,389.7,392.5,393.3,396.8,398.1,406.8,407.0,417.9,428.3,441.0,453.8,461.0,461.0,470.5,470.5,470.5,470.5,470.5,477.9,489.7,496.3,498.7,509.5,517.9,531.3,544.3,556.9,569.6,578.0,586.2,590.4,600.9,614.7,628.5,642.2,653.4,661.6,669.4,672.6,677.5,688.9,698.7,708.6,710.8,716.6,723.9,726.0,730.2,733.0,741.8,750.4,755.9,758.5,767.0,780.9,795.0,807.6,821.5,835.6,847.3,861.6,875.8,884.4,891.3,896.7,903.1,906.2,915.0,918.6,929.2,936.9,948.4,948.4,948.4,953.7,953.8,964.0,970.6,983.9,985.6,995.1,1009.1,1021.7,1034.4,1041.5,1053.2,1064.1,1075.5,1089.9,1104.3,1118.6,1130.0,1138.7,1147.1,1148.5,1158.7,1169.6,1183.8,1185.8,1190.9,1197.9,1200.8,1213.1,1227.5,1241.8,1256.2,1267.8,1275.5,1276.8,1288.7,1295.8,1306.9,1311.4,1323.3,1331.1,1341.8,1350.8,1364.6,1376.2,1380.5,1383.0,1396.9,1409.9,1423.0,1433.2,1438.0,1450.3,1459.8,1472.9,1485.2,1486.1,1494.2,1507.8,1520.3,1528.6,1540.4,1553.8,1567.5,1581.3,1594.6,1602.0,1604.4,1604.6,1616.7,1618.9,1620.4,1628.5,1640.7,1652.5,1652.5,1662.4,1671.4,1675.2,1686.2,1695.1,1705.5,1715.2,1722.4,1734.6,1740.1,1751.7,1759.5,1770.7,1770.7,1774.0,1780.2,1791.0,1792.6,1795.7,1807.9,1811.4,1820.3,1826.9,1837.7,1846.2,1855.2,1864.3,1875.8,1877.6,1889.3,1900.2,1911.8,1922.6,1933.6,1944.6,1954.8,1954.8,1956.2,1964.9,1972.0,1981.9,1991.0,1991.5,1998.5,1998.5,1999.3,2008.4,2014.1,2019.2,2028.2,2038.1,2038.2,2038.2,2039.7,2039.7,2039.7,2047.7,2047.8,2052.0,2052.0,2055.4,2062.7,2062.8,2070.6,2076.7,2078.7,2080.6,2083.2,2083.2,2083.2,2086.1,2086.1,2086.1,2087.5,2087.5,2087.5,2087.7,2087.7,2091.5,2099.1,2103.1,2106.1,2106.4,2110.6,2110.6,2110.8,2110.9,2110.9,2114.9,2121.7,2121.7,2121.7,2121.7,2121.8,2121.8,2121.8,2121.8],"norm":[2.7,5.7,9.4,13.6,16.9,19.2,21.9,25.3,28.2,32.1,35.8,40.0,44.1,48.1,52.1,55.7,59.9,64.0,67.9,70.8,73.9,76.9,80.9,84.2,85.8,89.0,91.7,94.6,98.6,102.4,106.6,112.9,117.5,122.4,127.6,132.9,136.5,140.6,144.0,148.0,152.0,155.4,159.4,164.4,167.6,171.5,176.3,181.1,185.2,190.1,195.2,199.4,203.5,207.3,212.7,218.2,222.7,227.2,231.7,236.3,240.3,243.9,249.0,254.7,258.8,263.7,268.7,275.0,281.4,287.0,292.8,297.9,303.0,307.7,313.3,318.6,324.4,330.2,335.5,340.5,345.5,348.9,354.9,359.6,364.7,369.9,376.3,381.6,388.5,394.5,400.8,407.3,413.0,418.0,422.5,427.6,434.4,441.0,447.2,452.4,457.8,462.0,467.0,473.8,479.8,487.2,494.1,499.7,505.8,513.5,521.0,529.2,536.9,543.5,550.9,557.4,563.8,570.5,575.5,582.5,589.3,597.2,603.9,609.3,615.5,621.7,630.4,638.0,646.1,652.6,660.4,667.6,674.5,681.8,689.8,698.1,707.4,714.7,722.7,729.4,735.4,741.7,749.2,756.6,764.8,772.5,779.0,785.0,792.9,801.7,809.7,818.4,825.9,832.4,837.6,844.2,849.8,855.7,862.9,869.9,878.2,885.6,892.1,898.3,905.5,912.9,919.9,927.3,934.8,943.1,950.3,957.2,962.7,968.5,975.0,982.9,990.7,999.0,1006.6,1016.4,1027.1,1036.0,1044.4,1052.5,1060.1,1067.9,1074.9,1081.2,1089.7,1099.0,1107.7,1116.2,1124.0,1133.2,1141.8,1149.2,1158.2,1166.6,1173.2,1181.0,1190.6,1200.5,1211.0,1219.6,1226.2,1234.2,1242.0,1249.0,1256.8,1266.5,1276.4,1284.3,1292.0,1299.8,1307.1,1315.4,1324.6,1332.2,1340.5,1348.6,1357.1,1365.7,1374.2,1382.1,1388.8,1396.2,1405.3,1414.0,1421.5,1429.6,1438.7,1446.8,1454.7,1463.5,1471.5,1478.2,1485.1,1492.0,1498.2,1504.8,1510.8,1519.2,1534.4,1541.1,1546.4,1552.8,1559.7,1567.5,1575.4,1581.6,1588.5,1595.5,1601.0,1606.8,1612.2,1617.8,1623.2,1630.1,1636.7,1643.7,1651.2,1658.0,1665.6,1673.8,1679.3,1686.4,1692.1,1698.0,1704.5,1710.9,1716.2,1722.4,1726.4,1730.1,1736.2,1742.0,1749.0,1754.3,1759.2,1763.8,1769.8,1774.5,1779.7,1784.4,1791.9,1797.9,1802.7,1808.0,1811.9,1818.2,1822.7,1827.3,1830.6,1835.6,1840.2,1845.6,1851.2,1855.9,1861.0,1866.7,1871.0,1874.4,1878.4,1882.3,1886.6,1890.7,1895.0,1899.0,1903.1,1907.4,1911.7,1914.9,1919.4,1923.5,1927.7,1930.5,1933.9,1938.1,1940.8,1944.5,1947.7,1951.1,1954.7,1958.3,1960.8,1964.8,1968.6,1972.3,1975.3,1978.2,1980.6,1982.8,1984.9,1987.2],"lo":[0.0,0.0,0.8,3.6,4.1,4.6,6.8,8.2,9.6,9.6,15.2,17.6,19.4,25.0,28.0,29.2,31.2,32.7,32.7,33.5,33.6,37.3,41.4,45.2,45.2,46.0,47.2,49.4,53.8,59.5,64.1,68.9,72.0,73.2,75.0,77.5,79.9,84.9,84.9,87.1,87.6,91.2,94.9,97.5,97.5,102.0,102.3,106.0,110.4,115.9,120.2,121.6,125.4,131.3,141.8,151.8,157.2,161.0,165.3,165.8,165.8,168.3,177.2,185.3,190.0,196.6,203.0,210.6,218.8,219.6,225.9,230.7,231.9,238.5,246.0,252.2,259.0,262.8,273.2,279.7,284.7,286.0,289.2,293.0,294.7,298.4,300.6,305.4,308.7,311.3,315.4,323.6,331.0,338.8,340.4,345.9,353.4,359.7,360.1,361.2,363.6,365.3,367.0,369.8,377.4,387.3,394.8,401.2,409.8,419.4,427.1,436.8,443.0,456.6,469.6,476.9,485.3,494.0,501.7,506.1,510.1,516.7,523.1,528.2,531.9,538.2,548.6,558.9,562.8,566.6,576.5,582.5,585.3,587.3,593.2,599.2,607.7,613.3,623.8,626.5,634.2,644.9,645.7,653.5,658.5,659.0,661.7,664.6,672.1,677.1,679.3,679.8,685.1,689.9,690.8,694.3,702.7,707.7,714.8,724.3,733.0,747.7,762.0,771.4,778.2,790.9,797.3,800.8,805.9,816.9,824.1,829.7,835.3,838.9,845.2,853.4,861.1,870.1,881.5,891.3,901.6,911.9,918.2,921.0,929.1,933.6,943.4,951.3,955.7,960.3,967.5,976.6,983.7,993.4,1004.2,1013.0,1018.9,1029.9,1035.7,1043.0,1052.8,1061.0,1067.0,1074.7,1081.5,1086.4,1095.2,1098.1,1101.7,1108.3,1117.4,1123.8,1130.8,1132.4,1133.8,1135.9,1143.5,1153.8,1161.0,1173.4,1184.6,1195.1,1207.9,1213.4,1217.6,1224.2,1226.2,1234.2,1240.1,1240.4,1243.7,1249.1,1255.1,1261.2,1268.8,1276.4,1282.0,1288.3,1293.1,1294.9,1300.1,1305.8,1325.3,1332.5,1337.0,1342.5,1350.0,1358.0,1368.5,1374.6,1382.9,1390.0,1394.0,1400.0,1405.5,1410.8,1413.8,1419.3,1424.9,1431.7,1438.8,1443.6,1450.0,1455.2,1459.6,1464.6,1468.2,1469.3,1472.2,1475.9,1481.8,1487.3,1490.1,1491.4,1492.7,1494.1,1499.5,1503.6,1507.3,1511.5,1518.3,1522.4,1526.3,1535.1,1545.3,1549.8,1554.8,1559.1,1561.0,1566.3,1573.2,1578.5,1581.9,1581.9,1582.0,1586.6,1588.8,1591.0,1591.1,1591.9,1591.9,1592.3,1592.4,1596.1,1598.9,1601.2,1604.4,1612.3,1616.9,1620.2,1625.7,1630.5,1633.1,1636.4,1636.7,1636.9,1639.6,1646.2,1646.8,1650.2,1650.5,1651.3,1653.8,1653.9,1654.5,1659.5,1661.2,1664.7,1668.6,1671.7,1671.9,1673.1,1674.6,1674.8],"hi":[8.6,15.6,19.8,27.0,32.4,37.2,39.7,44.2,48.4,55.0,60.4,62.8,71.7,79.0,83.4,85.8,93.0,95.8,102.4,104.2,105.2,110.8,114.4,118.2,122.5,122.5,124.5,124.7,130.3,132.6,136.6,143.3,150.0,155.4,163.3,168.0,174.4,183.2,191.0,195.6,202.8,210.5,217.5,222.2,223.0,225.4,226.2,233.7,234.8,239.6,245.8,251.2,256.4,260.2,270.9,279.3,289.5,291.2,295.2,299.2,302.0,303.0,304.0,312.0,320.7,329.9,334.2,341.0,350.5,360.1,365.9,373.3,378.6,379.0,381.1,387.5,388.8,395.2,404.4,411.4,413.6,415.5,419.6,423.8,433.0,441.7,451.2,460.7,472.9,482.2,489.8,490.2,490.3,496.6,505.7,510.9,514.4,523.1,533.6,539.5,548.0,553.6,553.7,553.8,556.2,565.3,567.5,574.5,578.9,583.6,594.0,603.2,612.7,621.5,631.2,643.6,651.2,659.8,664.5,675.1,684.3,691.0,694.6,695.4,700.3,707.6,715.3,728.7,738.6,748.1,756.0,761.1,771.5,781.4,792.6,801.9,815.1,828.9,842.2,852.2,857.2,866.1,873.4,877.5,883.2,890.5,896.5,904.2,910.7,917.4,922.7,934.0,945.0,952.4,963.4,973.6,983.4,992.2,999.9,1004.3,1014.5,1020.1,1022.1,1028.0,1032.0,1041.6,1051.6,1055.5,1066.5,1070.4,1079.4,1086.4,1092.1,1099.2,1107.2,1114.8,1117.8,1125.6,1137.1,1149.4,1160.9,1170.5,1180.9,1189.4,1193.6,1202.3,1209.6,1214.5,1226.0,1239.1,1248.4,1255.7,1266.4,1279.1,1291.6,1302.9,1314.8,1320.7,1327.5,1335.9,1348.6,1358.4,1370.0,1379.0,1382.9,1387.6,1392.0,1396.9,1402.6,1413.4,1426.3,1434.5,1444.7,1456.6,1470.0,1478.4,1492.4,1504.8,1517.6,1529.2,1541.7,1547.3,1557.7,1570.6,1580.6,1587.4,1594.8,1607.8,1616.7,1626.5,1632.8,1642.2,1655.5,1666.0,1674.9,1680.3,1686.7,1697.2,1703.3,1708.0,1713.4,1720.4,1732.3,1738.0,1744.1,1751.3,1759.8,1765.3,1771.9,1775.1,1781.0,1785.9,1788.2,1792.2,1793.9,1797.1,1806.7,1817.6,1827.4,1839.5,1849.7,1861.2,1873.1,1884.7,1890.7,1899.3,1911.1,1922.8,1934.2,1944.4,1952.0,1958.8,1959.7,1963.7,1967.1,1973.5,1979.1,1987.7,1990.2,1995.3,2000.2,2001.2,2007.2,2014.9,2024.3,2032.0,2037.6,2043.0,2045.6,2052.4,2059.2,2066.6,2071.7,2074.2,2076.2,2078.7,2083.9,2084.8,2085.0,2091.2,2099.4,2106.1,2110.8,2115.0,2121.1,2127.1,2134.6,2144.2,2150.4,2153.0,2155.9,2160.6,2160.6,2160.6,2160.8,2165.3,2172.2,2176.7,2182.7,2189.8,2194.5,2196.2,2201.5,2204.0,2208.7,2211.1,2216.9,2218.0,2219.4,2220.4,2222.5,2223.8,2226.0,2229.0],"n_years":26,"dropped":[1999,2000,2001,2007]}},"months":[{"m":1,"name":"January","abbr":"Jan","days":31,"full":true,"t":0.39,"t_norm":0.37,"anom":0.02,"tmax":13.3,"tmin":-9.4,"rain":31.0,"rain_norm":28.85,"sun":116.9,"sun_norm":106.58,"hot":0,"summer":0,"trop":0,"frost":21,"ice":8,"wet":7},{"m":2,"name":"February","abbr":"Feb","days":28,"full":true,"t":5.34,"t_norm":1.42,"anom":3.92,"tmax":19.2,"tmin":-2.7,"rain":79.9,"rain_norm":25.85,"sun":93.0,"sun_norm":126.32,"hot":0,"summer":0,"trop":0,"frost":9,"ice":0,"wet":11},{"m":3,"name":"March","abbr":"Mar","days":31,"full":true,"t":7.28,"t_norm":5.19,"anom":2.1,"tmax":18.1,"tmin":-0.3,"rain":25.5,"rain_norm":42.72,"sun":183.4,"sun_norm":162.83,"hot":0,"summer":0,"trop":0,"frost":3,"ice":0,"wet":9},{"m":4,"name":"April","abbr":"Apr","days":30,"full":true,"t":12.01,"t_norm":9.16,"anom":2.85,"tmax":23.3,"tmin":2.1,"rain":6.4,"rain_norm":43.2,"sun":221.4,"sun_norm":187.93,"hot":0,"summer":0,"trop":0,"frost":0,"ice":0,"wet":2},{"m":5,"name":"May","abbr":"May","days":31,"full":true,"t":16.92,"t_norm":13.9,"anom":3.02,"tmax":31.2,"tmin":4.2,"rain":43.1,"rain_norm":73.32,"sun":276.6,"sun_norm":227.22,"hot":3,"summer":11,"trop":1,"frost":0,"ice":0,"wet":11},{"m":6,"name":"June","abbr":"Jun","days":30,"full":true,"t":22.03,"t_norm":16.85,"anom":5.18,"tmax":35.9,"tmin":9.3,"rain":78.4,"rain_norm":97.63,"sun":255.8,"sun_norm":217.43,"hot":12,"summer":18,"trop":10,"frost":0,"ice":0,"wet":8},{"m":7,"name":"July","abbr":"Jul","days":31,"full":true,"t":22.67,"t_norm":19.03,"anom":3.64,"tmax":36.9,"tmin":13.9,"rain":59.7,"rain_norm":101.62,"sun":286.1,"sun_norm":257.2,"hot":7,"summer":22,"trop":4,"frost":0,"ice":0,"wet":8},{"m":8,"name":"August","abbr":"Aug","days":30,"full":false,"t":23.38,"t_norm":18.79,"anom":4.59,"tmax":36.7,"tmin":12.9,"rain":68.1,"rain_norm":86.78,"sun":261.9,"sun_norm":234.9,"hot":14,"summer":23,"trop":6,"frost":0,"ice":0,"wet":12},{"m":9,"name":"September","abbr":"Sep","days":30,"full":true,"t":18.18,"t_norm":14.55,"anom":3.63,"tmax":32.6,"tmin":7.6,"rain":34.3,"rain_norm":64.4,"sun":249.5,"sun_norm":194.93,"hot":2,"summer":10,"trop":1,"frost":0,"ice":0,"wet":6},{"m":10,"name":"October","abbr":"Oct","days":31,"full":true,"t":12.28,"t_norm":10.16,"anom":2.13,"tmax":24.7,"tmin":3.5,"rain":46.8,"rain_norm":46.21,"sun":134.1,"sun_norm":155.97,"hot":0,"summer":0,"trop":0,"frost":0,"ice":0,"wet":9},{"m":11,"name":"November","abbr":"Nov","days":30,"full":true,"t":4.8,"t_norm":4.55,"anom":0.25,"tmax":14.3,"tmin":-3.0,"rain":67.1,"rain_norm":43.6,"sun":43.1,"sun_norm":106.48,"hot":0,"summer":0,"trop":0,"frost":6,"ice":1,"wet":10},{"m":12,"name":"December","abbr":"Dec","days":1,"full":false,"t":0.7,"t_norm":1.54,"anom":-0.84,"tmax":2.5,"tmin":-0.9,"rain":0.0,"rain_norm":0.93,"sun":0.0,"sun_norm":2.32,"hot":0,"summer":0,"trop":0,"frost":1,"ice":0,"wet":0}],"records":{"warmest":{"value":36.9,"md":"30 Jul"},"coldest":{"value":-9.4,"md":"6 Jan"},"wettest":{"value":26.8,"md":"29 Jun"},"sunniest":{"value":14.4,"md":"25 Jun"},"windiest":{"value":9.1,"md":"18 Nov"},"warmest_night":{"value":25.4,"md":"28 Jun"},"dry_spell":{"len":24,"from":"11 Apr","to":"4 May"},"heat_spell":{"len":12,"from":"18 Jun","to":"29 Jun"},"wet_spell":{"len":6,"from":"19 Feb","to":"24 Feb"},"broken_hi":["26 Feb","27 Feb","3 May","4 May","23 May","24 May","25 May","26 May","21 Jun","25 Jun","26 Jun","27 Jun","28 Jun","29 Jul","30 Jul","31 Jul","3 Aug","4 Aug","9 Aug","14 Aug","15 Aug","4 Sep","8 Sep","27 Sep","30 Sep","1 Oct"],"broken_lo":[]}};
+const M = DATA.meta, D = DATA.daily, C = DATA.clim, Y = DATA.ytd, CT = DATA.counts, R = DATA.records;
+const N = D.length;
+const fmt = (v, d = 1) => v === null || v === undefined ? "–" : v.toFixed(d).replace("-", "\u2212");
+const sgn = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(d);
+const pct = (a, b) => Math.round((a / b - 1) * 100);
+const el = id => document.getElementById(id);
+const setAll = (cls, v) => document.querySelectorAll("." + cls).forEach(n => n.textContent = v);
+
+/* ---- diverging scale for a departure in kelvin ---- */
+const BREAKS = [-6, -4, -2, -1, 1, 2, 4, 6];
+const RAMP = ["--cool-5", "--cool-4", "--cool-3", "--cool-2", "--mid", "--warm-2", "--warm-3", "--warm-4", "--warm-5"];
+function anomColor(v) {
+  if (v === null || v === undefined) return "var(--grid)";
+  let i = 0; while (i < BREAKS.length && v >= BREAKS[i]) i++;
+  return "var(" + RAMP[i] + ")";
+}
+
+/* ---- svg helpers ---- */
+function svg(w, h, label) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  s.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  s.setAttribute("role", "img");
+  s.setAttribute("aria-label", label);
+  return s;
+}
+function add(parent, tag, attrs, text) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text !== undefined) n.textContent = text;
+  parent.appendChild(n);
+  return n;
+}
+const txt = (p, x, y, s, o = {}) => add(p, "text", Object.assign(
+  { x, y, "font-size": 11, fill: "var(--ink-3)", "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace" }, o), s);
+
+/* ---- tooltip ---- */
+const tip = el("tip");
+function showTip(ev, head, rows) {
+  tip.innerHTML = `<div class="t-h">${head}</div>` +
+    rows.map(([k, v]) => `<div class="t-r"><span>${k}</span><b>${v}</b></div>`).join("");
+  tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY - r.height - 12;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y < 8) y = ev.clientY + 18;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.opacity = 0; };
+
+/* ---- month ticks, shared by every day-resolution chart ---- */
+const monthOf = i => D[i].md.split(" ")[1];
+const MSTART = [];
+D.forEach((d, i) => { if (i === 0 || monthOf(i) !== monthOf(i - 1)) MSTART.push(i); });
+
+function monthAxis(s, x, top, bottom) {
+  MSTART.forEach((i, k) => {
+    if (k) add(s, "line", { x1: x(i), x2: x(i), y1: top, y2: bottom, stroke: "var(--grid)", "stroke-width": 1 });
+    const end = k + 1 < MSTART.length ? MSTART[k + 1] : N - 1;
+    txt(s, (x(i) + x(end)) / 2, bottom + 15, monthOf(i), { "text-anchor": "middle" });
+  });
+}
+
+/* =====================  1. daily temperature  ===================== */
+function chartDaily() {
+  const W = 960, PL = 36, PR = 12, TOP = 26, H1 = 268, GAP = 46, H2 = 96, PB = 22;
+  const H = TOP + H1 + GAP + H2 + PB;
+  const y1 = TOP + H1, y2 = y1 + GAP, y3 = y2 + H2;
+  const s = svg(W, H, `Daily temperature range in ${M.year} against the ${M.baseline} normal`);
+
+  const lo = Math.floor(Math.min(...D.map(d => d.tmin)) / 5) * 5;
+  const hi = Math.ceil(Math.max(...D.map(d => d.tmax)) / 5) * 5;
+  const x = i => PL + (i + 0.5) * (W - PL - PR) / N;
+  const yT = v => y1 - (v - lo) / (hi - lo) * H1;
+  const step = (W - PL - PR) / N;
+  const bw = Math.max(1.6, step - 0.9), rx = Math.min(1.2, bw / 2);
+
+  for (let v = lo; v <= hi; v += 5) {
+    add(s, "line", { x1: PL, x2: W - PR, y1: yT(v), y2: yT(v), stroke: "var(--grid)", "stroke-width": 1 });
+    txt(s, PL - 7, yT(v) + 4, v, { "text-anchor": "end" });
+  }
+  txt(s, PL - 7, TOP - 8, "°C", { "text-anchor": "end" });
+  monthAxis(s, x, TOP, y1);
+
+  const up = C.map((c, i) => `${x(i).toFixed(1)},${yT(c.p90).toFixed(1)}`);
+  const dn = C.map((c, i) => `${x(i).toFixed(1)},${yT(c.p10).toFixed(1)}`).reverse();
+  add(s, "path", { d: "M" + up.join("L") + "L" + dn.join("L") + "Z", fill: "var(--band)" });
+  add(s, "path", {
+    d: "M" + C.map((c, i) => `${x(i).toFixed(1)},${yT(c.t).toFixed(1)}`).join("L"),
+    fill: "none", stroke: "var(--ink-3)", "stroke-width": 1.5
+  });
+
+  D.forEach((d, i) => {
+    add(s, "rect", {
+      x: x(i) - bw / 2, y: yT(d.tmax), width: bw,
+      height: Math.max(1.5, yT(d.tmin) - yT(d.tmax)), rx, fill: anomColor(d.anom)
+    });
+    if (d.hi) add(s, "circle", { cx: x(i), cy: yT(d.tmax) - 6, r: 2.4, fill: "var(--warm-5)" });
+    if (d.lo) add(s, "circle", { cx: x(i), cy: yT(d.tmin) + 6, r: 2.4, fill: "var(--cool-5)" });
+  });
+
+  /* departure panel, same x */
+  const alo = Math.min(0, Math.floor(Math.min(...D.map(d => d.anom)) / 2) * 2);
+  const ahi = Math.ceil(Math.max(...D.map(d => d.anom)) / 2) * 2;
+  const yA = v => y3 - (v - alo) / (ahi - alo) * H2;
+  for (let v = Math.ceil(alo / 5) * 5; v <= ahi; v += 5) {
+    add(s, "line", { x1: PL, x2: W - PR, y1: yA(v), y2: yA(v), stroke: "var(--grid)", "stroke-width": 1 });
+    txt(s, PL - 7, yA(v) + 4, sgn(v, 0), { "text-anchor": "end" });
+  }
+  D.forEach((d, i) => add(s, "rect", {
+    x: x(i) - bw / 2, y: Math.min(yA(0), yA(d.anom)), width: bw,
+    height: Math.max(1, Math.abs(yA(d.anom) - yA(0))), rx, fill: anomColor(d.anom)
+  }));
+  add(s, "line", { x1: PL, x2: W - PR, y1: yA(0), y2: yA(0), stroke: "var(--axis)", "stroke-width": 1 });
+  txt(s, W - PR, y2 - 8, "departure from normal, K", { "text-anchor": "end" });
+  add(s, "line", { x1: PL, x2: W - PR, y1: y1, y2: y1, stroke: "var(--axis)", "stroke-width": 1 });
+
+  const hit = add(s, "rect", { x: PL, y: TOP, width: W - PL - PR, height: y3 - TOP, fill: "transparent" });
+  const cross = add(s, "line", { x1: 0, x2: 0, y1: TOP, y2: y3, stroke: "var(--ink-3)", "stroke-width": 1, opacity: 0 });
+  hit.addEventListener("pointermove", ev => {
+    const bb = s.getBoundingClientRect();
+    const i = Math.max(0, Math.min(N - 1, Math.round(((ev.clientX - bb.left) / bb.width * W - PL) / step - 0.5)));
+    const d = D[i];
+    cross.setAttribute("opacity", .5);
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i));
+    showTip(ev, `${d.md} ${M.year}${d.inc ? " · partial record" : ""}`, [
+      ["Warmest", fmt(d.tmax) + " °C"], ["Mean", fmt(d.tmean) + " °C"], ["Coldest", fmt(d.tmin) + " °C"],
+      ["Normal mean", fmt(C[i].t) + " °C"], ["Departure", sgn(d.anom) + " K"],
+      ["Rain", fmt(d.rain) + " mm"], ["Sunshine", fmt(d.sun) + " h"]
+    ]);
+  });
+  hit.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("opacity", 0); });
+  el("c-daily").appendChild(s);
+}
+
+/* =====================  2. cumulative curves  ===================== */
+function chartCum(key, mount, color, unit, label) {
+  const c = DATA.cum[key];
+  const W = 470, H = 250, PL = 42, PR = 50, PT = 14, PB = 26;
+  const s = svg(W, H, label);
+  const top = Math.max(c.hi[N - 1], c.cur[N - 1]) * 1.04;
+  const x = i => PL + i * (W - PL - PR) / (N - 1);
+  const y = v => H - PB - v / top * (H - PT - PB);
+  const tick = top > 1500 ? 500 : top > 600 ? 200 : 100;
+
+  for (let v = 0; v <= top; v += tick) {
+    add(s, "line", { x1: PL, x2: W - PR, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1 });
+    txt(s, PL - 7, y(v) + 4, v, { "text-anchor": "end" });
+  }
+  const up = c.hi.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+  const dn = c.lo.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).reverse();
+  add(s, "path", { d: "M" + up.join("L") + "L" + dn.join("L") + "Z", fill: "var(--band)" });
+  const line = (arr, stroke, w) => add(s, "path", {
+    d: "M" + arr.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("L"),
+    fill: "none", stroke, "stroke-width": w, "stroke-linejoin": "round"
+  });
+  line(c.norm, "var(--ink-3)", 1.5);
+  line(c.cur, color, 2);
+
+  monthAxis(s, x, PT, H - PB);
+  add(s, "line", { x1: PL, x2: W - PR, y1: H - PB, y2: H - PB, stroke: "var(--axis)", "stroke-width": 1 });
+
+  const eN = c.norm[N - 1], eC = c.cur[N - 1];
+  const nudge = Math.abs(y(eC) - y(eN)) < 15 ? (eC > eN ? 13 : -13) : 0;
+  add(s, "circle", { cx: x(N - 1), cy: y(eC), r: 3.5, fill: color, stroke: "var(--surface)", "stroke-width": 2 });
+  txt(s, x(N - 1) + 8, y(eC) + 4, Math.round(eC), { fill: "var(--ink)", "font-size": 12, "font-weight": 620 });
+  txt(s, x(N - 1) + 8, y(eN) + 4 + nudge, Math.round(eN), { "font-size": 12 });
+
+  const hit = add(s, "rect", { x: PL, y: PT, width: W - PL - PR, height: H - PT - PB, fill: "transparent" });
+  const cross = add(s, "line", { x1: 0, x2: 0, y1: PT, y2: H - PB, stroke: "var(--ink-3)", "stroke-width": 1, opacity: 0 });
+  hit.addEventListener("pointermove", ev => {
+    const bb = s.getBoundingClientRect();
+    const i = Math.max(0, Math.min(N - 1, Math.round(((ev.clientX - bb.left) / bb.width * W - PL) / ((W - PL - PR) / (N - 1)))));
+    cross.setAttribute("opacity", .5); cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i));
+    showTip(ev, `${D[i].md} ${M.year}`, [
+      [`${M.year} so far`, fmt(c.cur[i], 0) + " " + unit],
+      ["Normal by now", fmt(c.norm[i], 0) + " " + unit],
+      ["Difference", sgn(c.cur[i] - c.norm[i], 0) + " " + unit],
+      ["Usual range", `${Math.round(c.lo[i])}–${Math.round(c.hi[i])} ${unit}`]
+    ]);
+  });
+  hit.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("opacity", 0); });
+  el(mount).appendChild(s);
+}
+
+/* =====================  3. daily rain  ===================== */
+function chartRainDay() {
+  const W = 960, H = 184, PL = 36, PR = 12, PT = 26, PB = 22;
+  const s = svg(W, H, "Daily rainfall");
+  const top = Math.ceil(Math.max(...D.map(d => d.rain)) / 5) * 5;
+  const x = i => PL + (i + 0.5) * (W - PL - PR) / N;
+  const y = v => H - PB - v / top * (H - PT - PB);
+  const step = (W - PL - PR) / N, bw = Math.max(1.6, step - 0.9);
+
+  for (let v = 0; v <= top; v += 5) {
+    add(s, "line", { x1: PL, x2: W - PR, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1 });
+    txt(s, PL - 7, y(v) + 4, v, { "text-anchor": "end" });
+  }
+  txt(s, PL - 7, PT - 8, "mm", { "text-anchor": "end" });
+  monthAxis(s, x, PT, H - PB);
+  D.forEach((d, i) => {
+    if (!d.rain) return;
+    add(s, "rect", {
+      x: x(i) - bw / 2, y: y(d.rain), width: bw, height: (H - PB) - y(d.rain),
+      rx: Math.min(1.2, bw / 2), fill: "var(--s1)"
+    });
+  });
+  add(s, "line", { x1: PL, x2: W - PR, y1: H - PB, y2: H - PB, stroke: "var(--axis)", "stroke-width": 1 });
+
+  const hit = add(s, "rect", { x: PL, y: PT, width: W - PL - PR, height: H - PT - PB, fill: "transparent" });
+  hit.addEventListener("pointermove", ev => {
+    const bb = s.getBoundingClientRect();
+    const i = Math.max(0, Math.min(N - 1, Math.round(((ev.clientX - bb.left) / bb.width * W - PL) / step - 0.5)));
+    showTip(ev, `${D[i].md} ${M.year}`, [["Rain", fmt(D[i].rain) + " mm"], ["Sunshine", fmt(D[i].sun) + " h"]]);
+  });
+  hit.addEventListener("pointerleave", hideTip);
+  el("c-rainday").appendChild(s);
+}
+
+/* =====================  4. monthly departure  ===================== */
+function chartMonth() {
+  const rows = DATA.months, W = 960, H = 250, PL = 36, PR = 12, PT = 18, PB = 40;
+  const s = svg(W, H, "Monthly temperature departure from the normal");
+  const top = Math.ceil(Math.max(...rows.map(r => r.anom)) + 0.9);
+  const bot = Math.min(0, Math.floor(Math.min(...rows.map(r => r.anom))));
+  const y = v => H - PB - (v - bot) / (top - bot) * (H - PT - PB);
+  const step = (W - PL - PR) / rows.length;
+  const bw = Math.min(24, step - 14);
+
+  for (let v = Math.ceil(bot); v <= top; v++) {
+    add(s, "line", { x1: PL, x2: W - PR, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1 });
+    txt(s, PL - 7, y(v) + 4, sgn(v, 0), { "text-anchor": "end" });
+  }
+  rows.forEach((r, i) => {
+    const cx = PL + (i + 0.5) * step;
+    const t = Math.min(y(0), y(r.anom)), h = Math.max(2, Math.abs(y(r.anom) - y(0)));
+    add(s, "rect", { x: cx - bw / 2, y: t, width: bw, height: h, rx: 4, fill: anomColor(r.anom) });
+    txt(s, cx, t - 8, sgn(r.anom), { "text-anchor": "middle", fill: "var(--ink)", "font-size": 12, "font-weight": 620 });
+    txt(s, cx, H - PB + 17, r.abbr + (r.full ? "" : " *"), { "text-anchor": "middle" });
+    txt(s, cx, H - PB + 31, fmt(r.t) + " °C", { "text-anchor": "middle", "font-size": 10 });
+    const hit = add(s, "rect", { x: cx - step / 2, y: PT, width: step, height: H - PT - PB, fill: "transparent" });
+    hit.addEventListener("pointermove", ev => showTip(ev, `${r.name} ${M.year}${r.full ? "" : ` · ${r.days} days`}`, [
+      ["Mean", fmt(r.t) + " °C"], ["Normal", fmt(r.t_norm) + " °C"], ["Departure", sgn(r.anom) + " K"],
+      ["Rain", `${fmt(r.rain, 0)} mm, normal ${fmt(r.rain_norm, 0)}`],
+      ["Sunshine", `${fmt(r.sun, 0)} h, normal ${fmt(r.sun_norm, 0)}`]
+    ]));
+    hit.addEventListener("pointerleave", hideTip);
+  });
+  add(s, "line", { x1: PL, x2: W - PR, y1: y(0), y2: y(0), stroke: "var(--axis)", "stroke-width": 1 });
+  el("c-month").appendChild(s);
+}
+
+/* =====================  5. ranking  ===================== */
+function chartRank() {
+  const top = Y.ladder.slice(0, 12), W = 960, rowH = 26, PT = 8, PB = 26, PL = 48, PR = 66;
+  const H = PT + top.length * rowH + PB;
+  const s = svg(W, H, `Warmest 1 January to ${M.last_md} periods on record`);
+  const lo = Math.floor(Math.min(...top.map(d => d.t)) - 0.3);
+  const hi = Math.ceil(Math.max(...top.map(d => d.t)) + 0.3);
+  const x = v => PL + (v - lo) / (hi - lo) * (W - PL - PR);
+
+  for (let v = lo; v <= hi; v++) {
+    add(s, "line", { x1: x(v), x2: x(v), y1: PT, y2: H - PB, stroke: "var(--grid)", "stroke-width": 1 });
+    txt(s, x(v), H - PB + 15, v + " °C", { "text-anchor": "middle" });
+  }
+  top.forEach((d, i) => {
+    const cy = PT + i * rowH + rowH / 2, cur = d.year === M.year;
+    add(s, "line", { x1: PL, x2: W - PR, y1: cy, y2: cy, stroke: "var(--grid)", "stroke-width": 1 });
+    add(s, "circle", {
+      cx: x(d.t), cy, r: cur ? 6 : 5,
+      fill: cur ? "var(--warm-4)" : "var(--ink-3)", stroke: "var(--surface)", "stroke-width": 2
+    });
+    txt(s, PL - 8, cy + 4, d.year, { "text-anchor": "end", fill: cur ? "var(--ink)" : "var(--ink-2)", "font-weight": cur ? 700 : 400 });
+    txt(s, x(d.t) + 11, cy + 4, fmt(d.t, 2) + " °C", { fill: "var(--ink)", "font-size": 12, "font-weight": cur ? 700 : 500 });
+    const hit = add(s, "rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" });
+    hit.addEventListener("pointermove", ev => showTip(ev, `${d.year}`, [
+      ["Window mean", fmt(d.t, 2) + " °C"], ["Rank", `${i + 1} of ${Y.n}`], ["Days measured", d.days]
+    ]));
+    hit.addEventListener("pointerleave", hideTip);
+  });
+  el("c-rank").appendChild(s);
+}
+
+/* =====================  tables  ===================== */
+function table(cols, rows) {
+  const wrap = document.createElement("div");
+  wrap.className = "tableview";
+  const t = document.createElement("table");
+  t.innerHTML = "<thead><tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>" +
+    rows.map(r => `<tr${r.cls ? ` class="${r.cls}"` : ""}>` +
+      r.cells.map(c => c && c.cls !== undefined ? `<td class="${c.cls}">${c.v}</td>` : `<td>${c}</td>`).join("") +
+      "</tr>").join("") + "</tbody>";
+  wrap.appendChild(t);
+  return wrap;
+}
+const cell = v => ({ v: sgn(v), cls: v > 0 ? "pos" : v < 0 ? "neg" : "" });
+
+function toggle(btn, chart, holder, build) {
+  let built = false;
+  el(btn).addEventListener("click", () => {
+    const on = el(btn).getAttribute("aria-pressed") === "true";
+    el(btn).setAttribute("aria-pressed", String(!on));
+    if (!built) { el(holder).appendChild(build()); built = true; }
+    el(holder).hidden = on;
+    el(chart).hidden = !on;
+  });
+}
+
+/* =====================  prose, tiles, notes  ===================== */
+function fill() {
+  setAll("m-base", M.baseline);
+  setAll("m-last", M.last_md);
+  el("m-year").textContent = M.year;
+  el("m-year2").textContent = M.year;
+  el("m-ndays").textContent = M.n_days;
+  el("m-span").textContent = `${M.record_from}–${M.record_to}`;
+  el("m-nrank").textContent = Y.n;
+  el("m-nrank2").textContent = Y.n;
+  el("hero").innerHTML = sgn(Y.anom, 2) + '<span class="hero-unit"> K</span>';
+
+  const rain = DATA.cum.rain, sun = DATA.cum.sun;
+  const rainEnd = rain.cur[N - 1], rainNorm = rain.norm[N - 1];
+  const sunEnd = sun.cur[N - 1], sunNorm = sun.norm[N - 1];
+  const margin = Math.abs(Y.t - Y.runner_t);
+  const jan = DATA.months[0], warmest = DATA.months.reduce((a, b) => b.anom > a.anom ? b : a);
+
+  el("lede-1").innerHTML = `The first ${M.n_days} days of ${M.year} averaged <strong>${fmt(Y.t, 2)} °C</strong>, against a ${M.baseline} normal of <strong>${fmt(Y.norm, 2)} °C</strong> for the same window. That is the ${Y.rank === 1 ? "<strong>warmest</strong> start to a year" : `<strong>${Y.rank}th warmest</strong> start`} in ${Y.n} years of record — though only by ${fmt(margin, 2)} K over ${Y.runner_up}, a margin one warm week could erase.`;
+  el("lede-2").innerHTML = `The warmth is not spread evenly. January landed on its normal (${sgn(jan.anom)} K); every month since has run warm, and ${warmest.name} is ${sgn(warmest.anom)} K. <strong>${CT.hot.value} days</strong> have reached 30 °C where the baseline averages ${fmt(CT.hot.norm)} by this date, and <strong>${CT.trop.value} nights</strong> stayed above 20 °C against a normal of ${fmt(CT.trop.norm)}.`;
+  el("lede-3").innerHTML = `It has also been dry and bright: <strong>${fmt(rainEnd, 0)} mm</strong> of rain against ${fmt(rainNorm, 0)} mm normal (${sgn(pct(rainEnd, rainNorm), 0)} %), and <strong>${fmt(sunEnd, 0)} hours</strong> of sunshine against ${fmt(sunNorm, 0)} (${sgn(pct(sunEnd, sunNorm), 0)} %).`;
+
+  const tiles = [
+    ["Mean so far", fmt(Y.t, 1) + " °C", `${sgn(Y.anom, 2)} K vs normal · rank ${Y.rank} of ${Y.n}`],
+    ["Days ≥ 30 °C", CT.hot.value, `normal ${fmt(CT.hot.norm)} · rank ${CT.hot.rank} of ${CT.hot.n}`],
+    ["Nights ≥ 20 °C", CT.trop.value, `normal ${fmt(CT.trop.norm)} · rank ${CT.trop.rank} of ${CT.trop.n}`],
+    ["Frost nights", CT.frost.value, `normal ${fmt(CT.frost.norm)} · rank ${CT.frost.rank} of ${CT.frost.n}`],
+    ["Rainfall", fmt(rainEnd, 0) + " mm", `${sgn(pct(rainEnd, rainNorm), 0)} % vs normal`],
+    ["Sunshine", fmt(sunEnd, 0) + " h", `${sgn(pct(sunEnd, sunNorm), 0)} % vs normal`],
+  ];
+  el("tiles").innerHTML = tiles.map(([l, v, d]) =>
+    `<div class="tile"><span class="label">${l}</span><span class="value">${v}</span><span class="delta">${d}</span></div>`).join("");
+
+  el("l-anom").innerHTML =
+    `<span>Departure from the ${M.baseline} normal for that calendar day</span>` +
+    `<span style="display:inline-flex;align-items:center;gap:7px"><span class="mono">−6 K</span>` +
+    `<span class="ramp">${RAMP.map(r => `<i style="background:var(${r})"></i>`).join("")}</span>` +
+    `<span class="mono">+6 K</span></span>` +
+    `<span><i style="width:9px;height:9px;border-radius:50%;background:var(--warm-5);display:inline-block"></i> new record high for that date</span>`;
+
+  const leg = (c, n) => `<span><i class="swatch" style="background:${c}"></i>${n}</span>`;
+  const band = `<span><i class="swatch box" style="background:var(--band)"></i>middle 80 % of baseline years</span>`;
+  el("l-rain").innerHTML = leg("var(--s1)", `${M.year} so far`) + leg("var(--ink-3)", `${M.baseline} normal`) + band;
+  el("l-sun").innerHTML = leg("var(--s2)", `${M.year} so far`) + leg("var(--ink-3)", `${M.baseline} normal`) + band;
+
+  const hiN = R.broken_hi.length, loN = R.broken_lo.length;
+  el("n-daily").textContent =
+    `${hiN} day${hiN === 1 ? "" : "s"} set a new record high for that calendar date against ${M.record_from}–${M.record_to}` +
+    (loN ? `, and ${loN} a new record low` : ", and none set a record low") +
+    `. A bar clearing the grey band means the day beat 90 % of baseline days for that date.`;
+  el("n-rain").textContent = `${fmt(rainEnd, 0)} mm against ${fmt(rainNorm, 0)} mm normal — ${sgn(rainEnd - rainNorm, 0)} mm, ${sgn(pct(rainEnd, rainNorm), 0)} %. Normal built from ${rain.n_years} baseline years.`;
+  el("n-sun").textContent = `${fmt(sunEnd, 0)} h against ${fmt(sunNorm, 0)} h normal — ${sgn(sunEnd - sunNorm, 0)} h, ${sgn(pct(sunEnd, sunNorm), 0)} %. Normal built from ${sun.n_years} baseline years.`;
+  el("n-rainday").textContent = R.dry_spell
+    ? `Longest dry spell: ${R.dry_spell.len} days under 1 mm, ${R.dry_spell.from} to ${R.dry_spell.to}. Wettest day: ${fmt(R.wettest.value)} mm on ${R.wettest.md}.`
+    : `Wettest day: ${fmt(R.wettest.value)} mm on ${R.wettest.md}.`;
+  el("n-month").textContent = `${warmest.name} is the largest departure at ${sgn(warmest.anom)} K. The figure under each bar is the measured monthly mean; a starred month is still running.`;
+  el("n-rank").textContent = `Mean of the daily means over 1 January – ${M.last_md}, for the ${Y.n} years covering that window. 1999 is absent: the station recorded almost nothing that year.`;
+
+  el("extremes").innerHTML = [
+    ["Warmest day", `<strong>${fmt(R.warmest.value)} °C</strong> on ${R.warmest.md}`],
+    ["Coldest night", `<strong>${fmt(R.coldest.value)} °C</strong> on ${R.coldest.md}`],
+    ["Warmest night", `<strong>${fmt(R.warmest_night.value)} °C</strong> on ${R.warmest_night.md}`],
+    ["Wettest day", `<strong>${fmt(R.wettest.value)} mm</strong> on ${R.wettest.md}`],
+    ["Sunniest day", `<strong>${fmt(R.sunniest.value)} hours</strong> on ${R.sunniest.md}`],
+    ["Strongest gust", `<strong>${fmt(R.windiest.value)} m/s</strong> on ${R.windiest.md}`],
+    ["Longest hot spell", R.heat_spell ? `<strong>${R.heat_spell.len} days</strong> at 30 °C or above, ${R.heat_spell.from} to ${R.heat_spell.to}` : "none this year"],
+    ["Longest dry spell", R.dry_spell ? `<strong>${R.dry_spell.len} days</strong> under 1 mm, ${R.dry_spell.from} to ${R.dry_spell.to}` : "none this year"],
+    ["Longest wet spell", R.wet_spell ? `<strong>${R.wet_spell.len} days</strong> at 1 mm or more, ${R.wet_spell.from} to ${R.wet_spell.to}` : "none this year"],
+    ["Record dates broken", R.broken_hi.length ? `<strong>${R.broken_hi.length} new daily highs</strong> — ${R.broken_hi.join(", ")}` : "none this year"],
+  ].map(([k, v]) => `<div class="finding"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  const last = DATA.months[DATA.months.length - 1];
+  const dropped = [...new Set([...rain.dropped, ...sun.dropped])].sort();
+  el("caveat").innerHTML = "<h4>What is and is not in this data</h4><ul>" + [
+    `${last.name} is still running — ${last.days} days of it — and its normal is cut to the same days, so the comparison stays like for like.`,
+    `${M.incomplete_days} day${M.incomplete_days === 1 ? " is" : "s are"} marked by the station as not fully measured. They are kept, flagged in the tooltip and starred in the table, not dropped.`,
+    `The station logs an instrument outage as a run of zeros rather than as a gap. Baseline years that fail that test are excluded from the rain and sunshine normals (${dropped.join(", ")}); temperature is unaffected.`,
+    `A rank over the first ${M.n_days} days is not a rank for the year. Four months of weather can still move it.`,
+    `One city-centre station, one instrument site. Urban heat is part of this signal, not filtered out of it.`,
+  ].map(s => `<li>${s}</li>`).join("") + "</ul>";
+}
+
+/* =====================  build  ===================== */
+fill();
+chartDaily();
+chartCum("rain", "c-rain", "var(--s1)", "mm", "Cumulative rainfall against the normal");
+chartCum("sun", "c-sun", "var(--s2)", "h", "Cumulative sunshine against the normal");
+chartRainDay();
+chartMonth();
+chartRank();
+
+toggle("b-daily", "c-daily", "t-daily", () => table(
+  ["Date", "Max °C", "Mean °C", "Min °C", "Normal °C", "Dep. K", "Rain mm", "Sun h"],
+  D.map((d, i) => ({
+    cls: d.inc ? "dim" : "",
+    cells: [d.md + (d.inc ? " *" : ""), fmt(d.tmax), fmt(d.tmean), fmt(d.tmin),
+      fmt(C[i].t), cell(d.anom), fmt(d.rain), fmt(d.sun)]
+  }))));
+
+const cumTable = key => () => {
+  const c = DATA.cum[key];
+  return table(["Date", `${M.year} total`, "Normal", "Difference", "Usual range"],
+    MSTART.concat([N - 1]).map(i => ({
+      cells: [D[i].md, fmt(c.cur[i], 0), fmt(c.norm[i], 0), cell(c.cur[i] - c.norm[i], 0),
+        `${Math.round(c.lo[i])}–${Math.round(c.hi[i])}`]
+    })));
+};
+toggle("b-rain", "c-rain", "t-rain", cumTable("rain"));
+toggle("b-sun", "c-sun", "t-sun", cumTable("sun"));
+toggle("b-rank", "c-rank", "t-rank", () => table(
+  ["Rank", "Year", "Mean °C", "Days measured"],
+  Y.ladder.map((d, i) => ({ cls: d.year === M.year ? "" : "dim", cells: [i + 1, d.year, fmt(d.t, 2), d.days] }))));
+
+el("t-months").appendChild(table(
+  ["Month", "Days", "Mean °C", "Normal", "Dep. K", "Warmest", "Coldest", "Rain mm", "Normal",
+    "Sun h", "Normal", "≥30 °C", "≥25 °C", "Nights ≥20 °C", "Frost", "Rain days"],
+  DATA.months.map(r => ({
+    cls: r.full ? "" : "dim",
+    cells: [r.name + (r.full ? "" : ` (${r.days} d)`), r.days, fmt(r.t), fmt(r.t_norm), cell(r.anom),
+      fmt(r.tmax), fmt(r.tmin), fmt(r.rain, 0), fmt(r.rain_norm, 0), fmt(r.sun, 0), fmt(r.sun_norm, 0),
+      r.hot, r.summer, r.trop, r.frost, r.wet]
+  }))));
+</script>
